@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://peterkuo.github.io/mask-study/sitemap.xml
