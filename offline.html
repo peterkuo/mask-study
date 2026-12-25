@@ -1,0 +1,3203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#F9F8F4">
+  <meta name="apple-mobile-web-app-title" content="MaskStudy">
+  <meta name="application-name" content="MaskStudy">
+  <meta name="description" content="MaskStudy — Snap a study sheet and drill keywords offline with pastel masking tapes or a Japanese-style red memory filter sheet.">
+  <title>MaskStudy</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg-paper: #F9F8F4;
+  --bg-grid: rgba(120, 113, 108, 0.09);
+  --surface: #FFFFFF;
+  --surface-soft: #F3F1EA;
+  --ink: #1C1917;
+  --ink-muted: #78716C;
+  --border: #E7E5DF;
+  --tape-yellow: #FACC15;
+  --tape-mint: #6EE7B7;
+  --tape-pink: #FDA4AF;
+  --tape-blue: #93C5FD;
+  --red-accent: #EF4444;
+  --red-deep: #DC2626;
+  --green-ok: #16A34A;
+  --shadow-sm: 0 2px 8px rgba(28, 25, 23, 0.05);
+  --shadow-md: 0 10px 30px rgba(28, 25, 23, 0.08);
+  --shadow-tape: 0 3px 8px rgba(28, 25, 23, 0.14);
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+  --top-gap: 40px;
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 5svh, 52px); }
+}
+
+@media (min-width: 901px) {
+  :root { --top-gap: 10px; }
+}
+
+@media (max-height: 500px) {
+  :root { --top-gap: 28px; }
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  color: var(--ink);
+  background-color: var(--bg-paper);
+  background-image:
+    linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:focus-visible {
+  outline: 3px solid #2563EB;
+  outline-offset: 2px;
+}
+
+/* Sticky Glass Topbar with Safe Area */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(249, 248, 244, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right, 0px)) 10px max(14px, env(safe-area-inset-left, 0px));
+}
+
+.topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.top-left {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.brand-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, var(--tape-yellow) 52%, var(--red-accent) 52%);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.22);
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.brand-mark::after {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.release {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.release .credit {
+  color: #9A938C;
+  font-weight: 500;
+}
+
+/* Mode Switcher */
+.mode-switch {
+  display: inline-flex;
+  background: var(--surface-soft);
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  gap: 4px;
+}
+
+.mode-btn {
+  border: none;
+  background: transparent;
+  padding: 7px 14px;
+  min-height: 36px;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.mode-btn.active[data-mode="tape"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(250, 204, 21, 0.38);
+}
+
+.mode-btn.active[data-mode="redsheet"] {
+  background: var(--red-accent);
+  color: #FFFFFF;
+  box-shadow: 0 2px 10px rgba(239, 68, 68, 0.35);
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-pill,
+#language {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--radius-pill);
+  min-width: 40px;
+  min-height: 38px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+  box-shadow: var(--shadow-sm);
+  touch-action: manipulation;
+}
+
+.icon-pill:hover,
+#language:hover {
+  background: var(--surface-soft);
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  padding-inline: 10px;
+}
+
+.help-btn {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* Main Workspace */
+.workspace {
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 16px max(14px, env(safe-area-inset-right, 0px)) 36px max(14px, env(safe-area-inset-left, 0px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 316px;
+  gap: 20px;
+  align-items: start;
+  flex: 1;
+}
+
+.stage-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.source-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.source-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.source-chip {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-muted);
+  padding: 7px 12px;
+  min-height: 36px;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  touch-action: manipulation;
+}
+
+.source-chip:hover { border-color: #C7C3BA; color: var(--ink); }
+
+.source-chip.active {
+  background: var(--ink);
+  color: #FFFFFF;
+  border-color: var(--ink);
+}
+
+.upload-chip {
+  background: #FFFBEB;
+  border-color: #FDE68A;
+  color: #92400E;
+}
+
+.upload-chip:hover { background: #FEF3C7; color: #78350F; }
+
+.util-chip {
+  min-width: 36px;
+  justify-content: center;
+  padding-inline: 10px;
+  font-weight: 800;
+}
+
+.hint-badge {
+  font-size: 12px;
+  color: var(--ink-muted);
+  background: rgba(255, 255, 255, 0.8);
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px dashed #D6D3CD;
+}
+
+/* Notebook Stage */
+.notebook-frame {
+  position: relative;
+  background: #FFFFFF;
+  border-radius: 16px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 14px 36px rgba(28, 25, 23, 0.1),
+    0 2px 6px rgba(28, 25, 23, 0.05);
+  border: 1px solid #E5E2DA;
+  overflow: hidden;
+}
+
+/* Only lock text selection inside the interactive drawing/drag canvas area */
+.stage-wrap {
+  position: relative;
+  width: 100%;
+  touch-action: none;
+  background: #FFFFFF;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#noteCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Tape Masking Layer */
+.tape-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+}
+
+.tape-layer.edit-mode {
+  cursor: crosshair;
+}
+
+.tape-layer.hidden {
+  display: none;
+}
+
+.tape-item {
+  position: absolute;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-tape);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.14) 0px,
+    rgba(255, 255, 255, 0.14) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+  touch-action: none;
+}
+
+.tape-item::before,
+.tape-item::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 3px;
+  background: rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+
+.tape-item::before { left: 2px; }
+.tape-item::after { right: 2px; }
+
+.tape-item:hover {
+  transform: translateY(-1px) scale(1.015);
+  box-shadow: 0 5px 14px rgba(28, 25, 23, 0.18);
+}
+
+.tape-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: rgba(28, 25, 23, 0.58);
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 6px;
+}
+
+.tape-item.revealed {
+  background-image: none;
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  box-shadow: none;
+  border: 2px dashed rgba(28, 25, 23, 0.28);
+}
+
+.tape-item.revealed .tape-label { opacity: 0; }
+
+.tape-item.status-known {
+  border-color: rgba(22, 163, 74, 0.72);
+  background-color: rgba(22, 163, 74, 0.07) !important;
+}
+
+.tape-item.status-again {
+  border-color: rgba(239, 68, 68, 0.75);
+  background-color: rgba(239, 68, 68, 0.06) !important;
+}
+
+.tape-status-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+.tape-status-badge.known { background: var(--green-ok); }
+.tape-status-badge.again { background: var(--red-accent); }
+
+.tape-del {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  z-index: 5;
+}
+
+.tape-del:hover { background: var(--red-accent); transform: scale(1.08); }
+
+/* Grade Popover */
+.grade-popover {
+  position: absolute;
+  z-index: 25;
+  transform: translate(-50%, -100%);
+  margin-top: -8px;
+  background: rgba(28, 25, 23, 0.95);
+  backdrop-filter: blur(8px);
+  padding: 5px;
+  border-radius: var(--radius-pill);
+  display: flex;
+  gap: 5px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  animation: popIn 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  white-space: nowrap;
+}
+
+.grade-popover.below {
+  transform: translate(-50%, 0);
+  margin-top: 8px;
+}
+
+@keyframes popIn {
+  from { opacity: 0; scale: 0.92; }
+  to { opacity: 1; scale: 1; }
+}
+
+.grade-btn {
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  color: #fff;
+  transition: transform 0.12s ease;
+  touch-action: manipulation;
+}
+
+.grade-btn:active { transform: scale(0.95); }
+.grade-btn.ok { background: #16A34A; }
+.grade-btn.again { background: #EF4444; }
+
+.draw-preview {
+  position: absolute;
+  border: 2px dashed var(--ink);
+  border-radius: 5px;
+  pointer-events: none;
+  z-index: 20;
+  opacity: 0.78;
+}
+
+/* Red Sheet Optical Multiply Layer */
+.redsheet-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.redsheet-layer.hidden { display: none; }
+
+.red-sheet-pane {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 62%;
+  background: #FF1212;
+  mix-blend-mode: multiply;
+  pointer-events: auto;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.red-sheet-gloss {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 62%;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.04) 38%,
+    rgba(255, 255, 255, 0) 60%,
+    rgba(255, 255, 255, 0.12) 100%
+  );
+  border-bottom: 3px solid rgba(220, 38, 38, 0.92);
+  box-shadow: 0 8px 22px rgba(220, 38, 38, 0.25);
+}
+
+.red-sheet-handle {
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  cursor: ns-resize;
+  background: #FFFFFF;
+  border: 2px solid var(--red-accent);
+  color: var(--red-deep);
+  padding: 6px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 6px 18px rgba(220, 38, 38, 0.28);
+  white-space: nowrap;
+  touch-action: none;
+}
+
+.red-sheet-handle.inside {
+  bottom: 10px;
+}
+
+.red-sheet-handle:active {
+  transform: translateX(-50%) scale(0.97);
+  background: #FEF2F2;
+}
+
+/* Right Control Panel */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.panel-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.submode-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.submode-btn {
+  border: 1.5px solid var(--border);
+  background: var(--bg-paper);
+  border-radius: var(--radius-md);
+  padding: 10px 8px;
+  min-height: 62px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+  touch-action: manipulation;
+}
+
+.submode-btn .emoji { font-size: 18px; line-height: 1; }
+
+.submode-btn.active {
+  border-color: var(--ink);
+  background: #FFFDF0;
+  color: var(--ink);
+  box-shadow: 0 3px 10px rgba(250, 204, 21, 0.22);
+}
+
+.edit-tools {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.swatch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.swatch-label { font-size: 12px; font-weight: 700; color: var(--ink-muted); }
+
+.swatches { display: flex; gap: 8px; }
+
+.swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  padding: 0;
+}
+
+.swatch:hover { transform: scale(1.08); }
+
+.swatch.active {
+  border-color: var(--ink);
+  transform: scale(1.1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+.mini-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.mini-btn {
+  border: 1px solid var(--border);
+  background: var(--bg-paper);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 7px 10px;
+  min-height: 36px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.mini-btn:hover:not(:disabled) { background: var(--surface-soft); }
+.mini-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Progress */
+.progress-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.progress-pct {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-frac {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #FACC15, #22C55E);
+  width: 0%;
+  transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.stat-box {
+  background: var(--bg-paper);
+  border-radius: 10px;
+  padding: 8px 6px;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+
+.stat-num {
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-num.ok { color: var(--green-ok); }
+.stat-num.again { color: var(--red-accent); }
+.stat-cap { font-size: 11px; color: var(--ink-muted); font-weight: 600; margin-top: 2px; }
+
+.btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.action-btn {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 11px 14px;
+  min-height: 44px;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 0.16s ease, transform 0.12s ease;
+  touch-action: manipulation;
+}
+
+.action-btn:hover { background: var(--surface-soft); }
+.action-btn:active { transform: translateY(1px); }
+
+.action-btn.primary {
+  background: var(--ink);
+  color: #FFFFFF;
+  border-color: var(--ink);
+}
+
+.action-btn.primary:hover { background: #292524; }
+
+.action-btn.accent-red {
+  background: var(--red-accent);
+  color: #FFFFFF;
+  border-color: var(--red-accent);
+}
+
+.action-btn.accent-red:hover { background: var(--red-deep); }
+
+/* Sliders */
+.slider-group { margin: 0 0 14px; }
+
+.slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--red-accent);
+  cursor: pointer;
+  min-height: 28px;
+}
+
+.tip-box {
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  border-radius: 12px;
+  padding: 11px 13px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #78350F;
+}
+
+.tip-box code {
+  background: rgba(120, 53, 15, 0.08);
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.92em;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(22px, calc(env(safe-area-inset-bottom, 0px) + 14px));
+  transform: translateX(-50%) translateY(18px);
+  max-width: calc(100vw - 28px);
+  text-align: center;
+  background: rgba(28, 25, 23, 0.94);
+  color: #FFFFFF;
+  padding: 9px 18px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  z-index: 60;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Help Dialog */
+dialog {
+  color: var(--ink);
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: #FFFEF9;
+  padding: 20px;
+  box-shadow: 0 20px 50px rgba(28, 25, 23, 0.24);
+}
+
+dialog::backdrop { background: rgba(28, 25, 23, 0.42); }
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.dialog-head h2 { margin: 0; font-size: 1.25rem; }
+
+#close {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.help-section {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+
+.help-section p {
+  margin: 0 0 10px;
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+dialog h3 { margin: 14px 0 4px; font-size: 0.98rem; }
+dialog p { margin: 4px 0 8px; font-size: 0.92rem; line-height: 1.55; }
+
+#update,
+#offline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.94rem;
+  font-weight: 700;
+  padding: 10px 14px;
+  text-decoration: none;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+#offline { margin-top: 10px; }
+#offline small { font-weight: 500; color: var(--ink-muted); }
+#update[hidden] { display: none; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.9rem; }
+
+#versions {
+  margin-block: 14px;
+  border-block: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#versions[open] { padding-bottom: 10px; }
+.current-version { font-weight: 600; font-size: 0.92rem; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--border); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.84rem; color: var(--ink-muted); }
+#pastVersions a,
+#allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface-soft);
+  text-decoration: none;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  min-width: 48px;
+  min-height: 42px;
+  cursor: pointer;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#allVersions { width: 100%; margin-top: 4px; }
+
+footer {
+  border-top: 1px solid var(--border);
+  margin-top: 14px;
+  padding-top: 12px;
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+footer p { margin: 0 0 10px; }
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+footer a {
+  color: #1D4ED8;
+  text-decoration: none;
+  font-weight: 600;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+}
+
+footer a:hover { text-decoration: underline; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
+
+/* Responsive Mobile (<= 900px, tested at 390x844) */
+@media (max-width: 900px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    padding: 12px max(12px, env(safe-area-inset-right, 0px)) 28px max(12px, env(safe-area-inset-left, 0px));
+    gap: 14px;
+  }
+
+  .topbar-inner {
+    gap: 8px;
+  }
+
+  .top-left {
+    flex: 1 1 auto;
+    gap: 6px 8px;
+  }
+
+  .top-right {
+    order: 2;
+    width: 100%;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .mode-switch {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .mode-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 8px 10px;
+  }
+
+  .hint-badge { display: none; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="top-left">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <strong id="appTitle">MaskStudy</strong>
+        </div>
+        <small class="release" dir="ltr"><span id="version">v001</span><span> · Beta</span> <span class="credit">by TaiOne</span></small>
+      </div>
+
+      <div class="mode-switch" role="tablist" aria-label="Study mode">
+        <button class="mode-btn active" type="button" data-mode="tape" id="btnModeTape" role="tab" aria-selected="true">
+          <span aria-hidden="true">🟨</span> <span data-text="modeTape">Tape Quiz</span>
+        </button>
+        <button class="mode-btn" type="button" data-mode="redsheet" id="btnModeRed" role="tab" aria-selected="false">
+          <span aria-hidden="true">🟥</span> <span data-text="modeRed">Red Sheet Filter</span>
+        </button>
+      </div>
+
+      <div class="top-right">
+        <button class="icon-pill" type="button" id="btnSound" aria-label="Sound" aria-pressed="true">🔊</button>
+        <button class="icon-pill" type="button" id="btnShare" aria-label="Share" data-text-title="share">↗</button>
+        <select id="language" aria-label="Language"></select>
+        <button class="icon-pill help-btn" type="button" id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage-column" aria-label="Study sheet stage">
+      <div class="source-bar">
+        <div class="source-pills">
+          <button class="source-chip active" type="button" data-preset="bio" id="presetBio">
+            <span aria-hidden="true">🧬</span> <span data-text="presetBio">Cell Biology Notes</span>
+          </button>
+          <button class="source-chip" type="button" data-preset="law" id="presetLaw">
+            <span aria-hidden="true">⚖️</span> <span data-text="presetLaw">Civil Law Notes</span>
+          </button>
+          <button class="source-chip" type="button" data-preset="custom" id="presetCustom" hidden>
+            <span aria-hidden="true">🖼️</span> <span data-text="customSheet">My Photo</span>
+          </button>
+          <label class="source-chip upload-chip" for="fileUpload" tabindex="0" role="button" id="uploadLabel">
+            <span aria-hidden="true">📷</span> <span data-text="uploadBtn">Upload Photo</span>
+          </label>
+          <input type="file" id="fileUpload" accept="image/*" hidden>
+          <button class="source-chip util-chip" type="button" id="btnRotate" hidden aria-label="Rotate 90 degrees">↻</button>
+          <button class="source-chip util-chip" type="button" id="btnRemoveCustom" hidden aria-label="Remove uploaded photo">✕</button>
+        </div>
+        <div class="hint-badge" id="stageHint"></div>
+      </div>
+
+      <div class="notebook-frame">
+        <div class="stage-wrap" id="stageWrap">
+          <canvas id="noteCanvas" width="1200" height="1500"></canvas>
+
+          <div class="tape-layer" id="tapeLayer"></div>
+
+          <div class="redsheet-layer hidden" id="redSheetLayer">
+            <div class="red-sheet-pane" id="redSheetPane"></div>
+            <div class="red-sheet-gloss" id="redSheetGloss">
+              <div class="red-sheet-handle" id="redSheetHandle" role="slider" tabindex="0" aria-valuemin="6" aria-valuemax="100" aria-valuenow="62" aria-label="Red sheet height">
+                <span aria-hidden="true">⇅</span>
+                <span data-text="dragRed">Drag Red Sheet Up / Down</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div id="tapePanel" class="panel-group">
+        <div class="card">
+          <h2 class="card-title"><span data-text="tapeActionTitle">Tape Mode</span></h2>
+          <div class="submode-grid">
+            <button class="submode-btn active" type="button" id="btnSubStudy">
+              <span class="emoji" aria-hidden="true">🎯</span>
+              <span data-text="subStudy">Quiz Mode</span>
+            </button>
+            <button class="submode-btn" type="button" id="btnSubEdit">
+              <span class="emoji" aria-hidden="true">✏️</span>
+              <span data-text="subEdit">Draw Tape</span>
+            </button>
+          </div>
+
+          <div class="edit-tools" id="swatchRow" hidden>
+            <div class="swatch-row">
+              <span class="swatch-label" data-text="tapeColor">Tape Color</span>
+              <div class="swatches" id="swatches">
+                <button class="swatch active" type="button" data-color="#FACC15" style="background:#FACC15" aria-label="Yellow"></button>
+                <button class="swatch" type="button" data-color="#6EE7B7" style="background:#6EE7B7" aria-label="Mint"></button>
+                <button class="swatch" type="button" data-color="#FDA4AF" style="background:#FDA4AF" aria-label="Pink"></button>
+                <button class="swatch" type="button" data-color="#93C5FD" style="background:#93C5FD" aria-label="Blue"></button>
+              </div>
+            </div>
+            <div class="mini-actions">
+              <button class="mini-btn" type="button" id="btnUndoTape" disabled>↶ <span data-text="undoTape">Undo</span></button>
+              <button class="mini-btn" type="button" id="btnResetTapes">↺ <span data-text="resetTapes">Reset</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">
+            <span data-text="progressTitle">Study Progress</span>
+            <span id="badgeMastery" aria-hidden="true">🔥</span>
+          </h2>
+          <div class="progress-header">
+            <span class="progress-pct" id="progressPct">0%</span>
+            <span class="progress-frac" id="progressFrac">0 / 4</span>
+          </div>
+          <div class="progress-track" role="progressbar" id="progressTrack" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-box">
+              <div class="stat-num" id="statLeft">4</div>
+              <div class="stat-cap" data-text="statLeft">Remaining</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num ok" id="statKnown">0</div>
+              <div class="stat-cap" data-text="statKnown">Mastered</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num again" id="statAgain">0</div>
+              <div class="stat-cap" data-text="statAgain">Review</div>
+            </div>
+          </div>
+
+          <div class="btn-stack">
+            <button class="action-btn primary" type="button" id="btnCoverAll"><span aria-hidden="true">🔄</span> <span data-text="coverAll">Re-cover All Tapes</span></button>
+            <button class="action-btn" type="button" id="btnRetryMissed"><span aria-hidden="true">🎯</span> <span data-text="retryMissed">Retry "Review" Only</span></button>
+            <button class="action-btn" type="button" id="btnRevealAll"><span aria-hidden="true">👁️</span> <span data-text="revealAll">Reveal All Answers</span></button>
+          </div>
+        </div>
+
+        <div class="tip-box" id="tapeTip"></div>
+      </div>
+
+      <div id="redPanel" class="panel-group" hidden>
+        <div class="card">
+          <h2 class="card-title">
+            <span data-text="redControlTitle">Red Sheet Controls</span>
+            <span aria-hidden="true">🇯🇵</span>
+          </h2>
+
+          <div class="slider-group">
+            <div class="slider-label">
+              <label for="redHeightSlider" data-text="redPosition">Sheet Height</label>
+              <span id="redHeightVal">62%</span>
+            </div>
+            <input type="range" id="redHeightSlider" min="6" max="100" value="62">
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label">
+              <label for="redOpacitySlider" data-text="redDensity">Filter Strength</label>
+              <span id="redOpacityVal">100%</span>
+            </div>
+            <input type="range" id="redOpacitySlider" min="40" max="100" value="100">
+          </div>
+
+          <div class="btn-stack">
+            <button class="action-btn accent-red" type="button" id="btnRedFull"><span aria-hidden="true">🟥</span> <span data-text="redFull">Full Page Cover</span></button>
+            <button class="action-btn" type="button" id="btnRedHalf"><span aria-hidden="true">📑</span> <span data-text="redHalf">Half Sheet Slider</span></button>
+            <button class="action-btn" type="button" id="btnRedPeek"><span aria-hidden="true">👀</span> <span data-text="redPeek">Lift Sheet to Peek</span></button>
+          </div>
+        </div>
+
+        <div class="tip-box" id="redTip"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-section">
+      <p id="helpTape"></p>
+      <p id="helpRed"></p>
+      <p id="helpPhoto"></p>
+      <p id="helpPrivacy"></p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore more apps by TaiOne ↗</a>
+      </div>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  }
+};
+
+// MaskStudy Beta UI strings: full Traditional Chinese (Taiwan) + English; other 16 locales fall back to English for Beta.
+const appEn = {
+  appTitle: 'MaskStudy',
+  pageTitle: 'MaskStudy — Red Sheet & Tape Quiz',
+  soundOn: 'Sound on',
+  soundOff: 'Sound muted',
+  share: 'Share link',
+  shareCopied: 'Share link copied!',
+  sharePrompt: 'Copy link to share',
+  modeTape: 'Tape Quiz',
+  modeRed: 'Red Sheet Filter',
+  presetBio: 'Cell Biology Notes',
+  presetLaw: 'Civil Law Notes',
+  customSheet: 'My Photo',
+  uploadBtn: 'Upload Photo',
+  rotateLabel: 'Rotate 90°',
+  removePhoto: 'Remove photo',
+  dragRed: 'Drag Red Sheet Up / Down',
+  tapeActionTitle: 'Tape Mode',
+  subStudy: 'Quiz Mode',
+  subEdit: 'Draw Tape',
+  tapeColor: 'Tape Color',
+  undoTape: 'Undo',
+  resetTapes: 'Reset',
+  progressTitle: 'Study Progress',
+  statLeft: 'Remaining',
+  statKnown: 'Mastered',
+  statAgain: 'Review',
+  coverAll: 'Re-cover All Tapes',
+  retryMissed: 'Retry "Review" Only',
+  revealAll: 'Reveal All Answers',
+  redControlTitle: 'Red Sheet Controls',
+  redPosition: 'Sheet Height',
+  redDensity: 'Filter Strength',
+  redFull: 'Full Page Cover',
+  redHalf: 'Half Sheet Slider',
+  redPeek: 'Lift Sheet to Peek',
+  hintStudy: '👆 Tap any masking tape to reveal & grade yourself',
+  hintEdit: '✏️ Drag anywhere on the notes to place a new tape',
+  hintRed: '🟥 Drag the red sheet up & down to hide red-ink keywords!',
+  tapeTip: '💡 <b>Exam Hack:</b> Tap a tape to peel it open and mark "Got it" or "Again". Switch to "Draw Tape" to mask any keyword on your own photo!',
+  redTip: '✨ <b>Optical Filter:</b> Uses CSS <code>mix-blend-mode: multiply</code> like a real Japanese Akashito sheet—red-ink notes vanish instantly under the red filter!',
+  btnKnown: '✅ Got it',
+  btnAgain: '❌ Again',
+  deleteTape: 'Delete tape',
+  toastCovered: 'All tapes re-covered! Ready for next round.',
+  toastNoMissed: 'Awesome! No items marked for review.',
+  toastRetryMissed: 'Covered {n} item(s) marked "Again"!',
+  toastUploaded: 'Photo loaded! Try the Red Sheet or draw masking tapes.',
+  toastInvalidImage: 'Could not read that image. Please choose a valid photo file.',
+  toastRotated: 'Rotated photo 90°. Existing tapes were cleared for realignment.',
+  toastAdded: 'New tape added! Switch to Quiz Mode to test yourself.',
+  toastUndone: 'Undid last tape change.',
+  toastResetTapes: 'Reset tapes for this sheet.',
+  toastMastered: '🎉 100% Mastered! You nailed this sheet!',
+  toastRemovedPhoto: 'Removed uploaded photo.',
+  tapToReveal: 'Tap',
+  helpTape: '<b>Tape Quiz:</b> Tap any pastel tape to reveal the answer underneath, then mark <b>Got it</b> or <b>Again</b>. Switch to <b>Draw Tape</b> to drag new tapes onto any spot; use <b>Retry "Review" Only</b> to drill weak spots.',
+  helpRed: '<b>Red Sheet Filter:</b> Drag the handle or move the sliders to slide the crimson multiply sheet over red-ink notes. Adjust <b>Filter Strength</b> to match photo lighting.',
+  helpPhoto: '<b>Your own notes:</b> Tap <b>Upload Photo</b> to load a picture from your camera or album. Rotate sideways photos with <b>↻</b>. Your drawn tapes and quiz progress save automatically in this browser.',
+  helpPrivacy: '<b>Local & private:</b> Uploaded photos are processed solely inside your browser and are <b>never uploaded</b> to any server.',
+  moreApps: 'Explore more apps by TaiOne ↗',
+  moreAppsAria: 'Explore more apps by TaiOne (opens in a new tab)',
+  colorYellow: 'Yellow',
+  colorMint: 'Mint',
+  colorPink: 'Pink',
+  colorBlue: 'Blue'
+};
+
+const appZhTW = {
+  appTitle: '紅膜挖空',
+  pageTitle: '紅膜挖空 — MaskStudy 講義拍照測驗',
+  soundOn: '音效開啟（點擊靜音）',
+  soundOff: '已靜音（點擊開啟音效）',
+  share: '分享連結',
+  shareCopied: '已複製分享連結！',
+  sharePrompt: '複製連結以分享',
+  modeTape: '膠帶挖空測驗',
+  modeRed: '經典紅膜濾鏡',
+  presetBio: '細胞生物學講義',
+  presetLaw: '民法總則筆記',
+  customSheet: '我的講義',
+  uploadBtn: '上傳我的講義',
+  rotateLabel: '向右旋轉 90°',
+  removePhoto: '移除上傳照片',
+  dragRed: '上下拖曳暗記紅膜',
+  tapeActionTitle: '膠帶操作模式',
+  subStudy: '背誦測驗',
+  subEdit: '拖曳貼膠帶',
+  tapeColor: '膠帶配色',
+  undoTape: '復原',
+  resetTapes: '重設膠帶',
+  progressTitle: '本日背誦進度',
+  statLeft: '待測驗',
+  statKnown: '已記住',
+  statAgain: '再考一次',
+  coverAll: '全部重新蓋上',
+  retryMissed: '只蓋「再考一次」',
+  revealAll: '全部翻開對答案',
+  redControlTitle: '實體紅膜控制台',
+  redPosition: '紅膜覆蓋高度',
+  redDensity: '濾鏡濃度',
+  redFull: '全頁覆蓋（盲背模式）',
+  redHalf: '半頁滑片（逐行對答案）',
+  redPeek: '一鍵掀開紅膜',
+  hintStudy: '👆 點擊膠帶翻開對答案，再標記是否記住',
+  hintEdit: '✏️ 直接在講義上拖曳框出新的挖空膠帶',
+  hintRed: '🟥 上下拖曳紅膜滑片，紅筆重點字瞬間隱形！',
+  tapeTip: '💡 <b>考前神技：</b>點一下膠帶即可翻開看紅字，標記「✅ 背起來了」或「❌ 再考一次」；切換至「✏️ 拖曳貼膠帶」可在講義任意處框出新挖空！',
+  redTip: '✨ <b>光學隱形原理：</b>採用 CSS <code>mix-blend-mode: multiply</code> 模擬日本文具暗記紅膜，紅筆重點字在紅膜下會瞬間隱形，上下拉開即揭曉答案！',
+  btnKnown: '✅ 背起來了',
+  btnAgain: '❌ 再考一次',
+  deleteTape: '刪除膠帶',
+  toastCovered: '已全部重新蓋上，開始新一輪測驗！',
+  toastNoMissed: '太棒了！目前沒有標記「再考一次」的項目',
+  toastRetryMissed: '已蓋上 {n} 個需要再複習的膠帶！',
+  toastUploaded: '已載入你的講義！可切換紅膜或直接拖曳貼膠帶',
+  toastInvalidImage: '無法讀取這張檔案，請選擇有效的講義圖片。',
+  toastRotated: '已旋轉 90°，並清空膠帶以便重新對齊。',
+  toastAdded: '已貼上新膠帶！切回「背誦測驗」即可作答',
+  toastUndone: '已復原上一步膠帶操作。',
+  toastResetTapes: '已重設這份講義的膠帶。',
+  toastMastered: '🎉 全部背起來了！考前完勝！',
+  toastRemovedPhoto: '已移除上傳的講義照片。',
+  tapToReveal: '點擊翻開',
+  helpTape: '<b>膠帶挖空測驗：</b>點擊膠帶即可翻開對答案，標記「<b>背起來了</b>」或「<b>再考一次</b>」。切至「<b>拖曳貼膠帶</b>」可自由框選新遮罩；用「<b>只蓋『再考一次』</b>」反覆刷不熟項目。',
+  helpRed: '<b>經典紅膜濾鏡：</b>上下拖曳紅色滑片或調整滑桿，以正片疊底濾鏡讓紅筆字隱形；調整「<b>濾鏡濃度</b>」以適應不同拍照亮度。',
+  helpPhoto: '<b>載入個人講義：</b>點「<b>上傳我的講義</b>」挑選相機或相簿照片，歪斜照片可按「<b>↻</b>」旋轉。膠帶位置與背誦進度會自動保存在本機瀏覽器。',
+  helpPrivacy: '<b>隱私保護：</b>所有講義照片只在你的裝置瀏覽器本地處理，<b>不會上傳</b>至任何伺服器。',
+  moreApps: '查看 TaiOne 的其他應用程式 ↗',
+  moreAppsAria: '查看 TaiOne 的其他應用程式（另開分頁）',
+  colorYellow: '螢光黃',
+  colorMint: '薄荷綠',
+  colorPink: '蜜桃粉',
+  colorBlue: '天空藍'
+};
+
+for (const [code, base] of Object.entries(messages)) {
+  Object.assign(base, code === 'zh-TW' ? appZhTW : appEn);
+}
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+const STORAGE_PREFIX = 'mask-study.';
+const KEYS = {
+  lang: STORAGE_PREFIX + 'language',
+  sound: STORAGE_PREFIX + 'sound',
+  mode: STORAGE_PREFIX + 'mode',
+  subMode: STORAGE_PREFIX + 'subMode',
+  tapeColor: STORAGE_PREFIX + 'tapeColor',
+  preset: STORAGE_PREFIX + 'preset',
+  redHeight: STORAGE_PREFIX + 'redHeight',
+  redOpacity: STORAGE_PREFIX + 'redOpacity',
+  tapesBio: STORAGE_PREFIX + 'tapes.bio',
+  tapesLaw: STORAGE_PREFIX + 'tapes.law',
+  tapesCustom: STORAGE_PREFIX + 'tapes.custom',
+  customImg: STORAGE_PREFIX + 'customImg'
+};
+
+const PRESET_TAPES = {
+  bio: [
+    { id: 't1', x: 22.8, y: 21.8, w: 35.5, h: 4.8, color: '#FACC15', revealed: false, status: 'none' },
+    { id: 't2', x: 22.8, y: 40.6, w: 35.5, h: 4.8, color: '#6EE7B7', revealed: false, status: 'none' },
+    { id: 't3', x: 22.8, y: 59.6, w: 35.5, h: 4.8, color: '#FDA4AF', revealed: false, status: 'none' },
+    { id: 't4', x: 22.8, y: 78.6, w: 35.5, h: 4.8, color: '#93C5FD', revealed: false, status: 'none' }
+  ],
+  law: [
+    { id: 'l1', x: 22.8, y: 21.8, w: 35.5, h: 4.8, color: '#FACC15', revealed: false, status: 'none' },
+    { id: 'l2', x: 22.8, y: 40.6, w: 35.5, h: 4.8, color: '#FDA4AF', revealed: false, status: 'none' },
+    { id: 'l3', x: 22.8, y: 59.6, w: 35.5, h: 4.8, color: '#6EE7B7', revealed: false, status: 'none' },
+    { id: 'l4', x: 22.8, y: 78.6, w: 35.5, h: 4.8, color: '#93C5FD', revealed: false, status: 'none' }
+  ]
+};
+
+const VALID_COLORS = ['#FACC15', '#6EE7B7', '#FDA4AF', '#93C5FD'];
+
+function readStorage(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function writeStorage(key, value) {
+  try { localStorage.setItem(key, value); return true; } catch { return false; }
+}
+function removeStorage(key) {
+  try { localStorage.removeItem(key); } catch {}
+}
+
+function el(id) { return document.getElementById(id); }
+
+function cloneTapes(list) {
+  return list.map(t => ({
+    id: String(t.id),
+    x: Number(t.x),
+    y: Number(t.y),
+    w: Number(t.w),
+    h: Number(t.h),
+    color: VALID_COLORS.includes(t.color) ? t.color : '#FACC15',
+    revealed: Boolean(t.revealed),
+    status: t.status === 'known' || t.status === 'again' ? t.status : 'none'
+  }));
+}
+
+function loadTapesFor(preset) {
+  const key = preset === 'law' ? KEYS.tapesLaw : preset === 'custom' ? KEYS.tapesCustom : KEYS.tapesBio;
+  const raw = readStorage(key);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        const clean = parsed
+          .filter(t => t && Number.isFinite(t.x) && Number.isFinite(t.y) && Number.isFinite(t.w) && Number.isFinite(t.h))
+          .filter(t => t.w >= 2 && t.h >= 1.5 && t.x >= 0 && t.y >= 0 && t.x <= 100 && t.y <= 100);
+        if (clean.length > 0 || preset === 'custom') return cloneTapes(clean);
+      }
+    } catch {}
+  }
+  return PRESET_TAPES[preset] ? cloneTapes(PRESET_TAPES[preset]) : [];
+}
+
+function saveTapesFor(preset, list) {
+  const key = preset === 'law' ? KEYS.tapesLaw : preset === 'custom' ? KEYS.tapesCustom : KEYS.tapesBio;
+  writeStorage(key, JSON.stringify(list));
+}
+
+// Language setup following webapp-kit priority: ?lang= > saved > navigator.languages[0] > en
+let langChoice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+langChoice ||= matchLanguage(readStorage(KEYS.lang));
+const languageSelect = el('language');
+languageSelect.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) {
+  languageSelect.add(new Option(text.name, code));
+}
+
+function currentLang() {
+  return langChoice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function dict() {
+  return messages[currentLang()] || messages.en;
+}
+
+const savedMode = readStorage(KEYS.mode);
+const savedSubMode = readStorage(KEYS.subMode);
+const savedColor = readStorage(KEYS.tapeColor);
+const savedSound = readStorage(KEYS.sound);
+const savedRedHeight = Number(readStorage(KEYS.redHeight));
+const savedRedOpacity = Number(readStorage(KEYS.redOpacity));
+const savedPreset = readStorage(KEYS.preset);
+
+const state = {
+  mode: savedMode === 'redsheet' ? 'redsheet' : 'tape',
+  subMode: savedSubMode === 'edit' ? 'edit' : 'study',
+  preset: savedPreset === 'law' ? 'law' : 'bio',
+  customImg: null,
+  customDataUrl: null,
+  tapeColor: VALID_COLORS.includes(savedColor) ? savedColor : '#FACC15',
+  soundOn: savedSound !== '0',
+  tapes: [],
+  undoStack: [],
+  activePopoverId: null,
+  redHeightPct: Number.isFinite(savedRedHeight) && savedRedHeight >= 6 && savedRedHeight <= 100 ? savedRedHeight : 62,
+  redOpacity: Number.isFinite(savedRedOpacity) && savedRedOpacity >= 40 && savedRedOpacity <= 100 ? savedRedOpacity : 100
+};
+
+let isDrawing = false;
+let isDraggingRed = false;
+// Used by site.js so an update never reloads mid-gesture.
+function hasActiveWork() {
+  return isDrawing || isDraggingRed;
+}
+
+const canvas = el('noteCanvas');
+const ctx = canvas.getContext('2d');
+const stageWrap = el('stageWrap');
+const tapeLayer = el('tapeLayer');
+const redSheetLayer = el('redSheetLayer');
+const redSheetPane = el('redSheetPane');
+const redSheetGloss = el('redSheetGloss');
+const redSheetHandle = el('redSheetHandle');
+const toastEl = el('toast');
+const helpDialog = el('helpDialog');
+
+// Subtle WebAudio feedback (zero audio files, zero silent keep-alive oscillators)
+let audioCtx = null;
+function playTone(type) {
+  if (!state.soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    if (type === 'peel') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(580, now + 0.08);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    } else if (type === 'ok') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.07);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.start(now);
+      osc.stop(now + 0.2);
+    } else if (type === 'again') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.linearRampToValueAtTime(260, now + 0.12);
+      gain.gain.setValueAtTime(0.07, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.start(now);
+      osc.stop(now + 0.14);
+    }
+  } catch {}
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+}
+
+// ==================== High-Resolution Stationery Note Renderer ====================
+function roundRect(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
+function drawPaperBase(w, h) {
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = '#EEF2F6';
+  ctx.lineWidth = 1.5;
+  for (let y = 130; y < h - 40; y += 44) {
+    ctx.beginPath();
+    ctx.moveTo(96, y);
+    ctx.lineTo(w - 50, y);
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = '#CBD5E1';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(96, 0);
+  ctx.lineTo(96, h);
+  ctx.stroke();
+
+  for (let i = 0; i < 6; i++) {
+    const cy = 175 + i * 230;
+    ctx.beginPath();
+    ctx.arc(46, cy, 15, 0, Math.PI * 2);
+    ctx.fillStyle = '#F1F0EA';
+    ctx.fill();
+    ctx.strokeStyle = '#D6D3CD';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+}
+
+function drawRedKeyword(text, x, y, fontSize) {
+  ctx.save();
+  ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif`;
+  ctx.fillStyle = '#FF3838';
+  ctx.fillText(text, x, y);
+  const m = ctx.measureText(text);
+  ctx.strokeStyle = '#FF4D4D';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(x, y + 8);
+  ctx.lineTo(x + m.width, y + 8);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawBioNote() {
+  const w = 1200, h = 1500;
+  canvas.width = w;
+  canvas.height = h;
+  drawPaperBase(w, h);
+
+  const isZh = currentLang() === 'zh-TW';
+  const fontSans = '-apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+
+  ctx.fillStyle = '#1C1917';
+  ctx.font = `900 40px ${fontSans}`;
+  ctx.fillText(isZh ? 'CH.04 細胞生物學 — 考前核心重點整理' : 'CH.04 Cell Biology — Exam Cheat Sheet', 130, 88);
+
+  ctx.fillStyle = '#F3F1EA';
+  roundRect(ctx, 880, 48, 255, 48, 24);
+  ctx.fill();
+  ctx.fillStyle = '#57534E';
+  ctx.font = `700 22px ${fontSans}`;
+  ctx.fillText(isZh ? '★ 必考紅字筆記 ★' : '★ RED-INK NOTES ★', 912, 80);
+
+  // Section 1
+  ctx.fillStyle = '#1C1917';
+  ctx.font = `800 30px ${fontSans}`;
+  ctx.fillText(isZh ? '1. 能量代謝與胞器構造' : '1. Energy Metabolism & Organelles', 130, 215);
+  ctx.font = `500 27px ${fontSans}`;
+  ctx.fillStyle = '#292524';
+  ctx.fillText(isZh ? '• 細胞內進行有氧呼吸、具有雙層膜的主要場所：' : '• Main double-membrane site of aerobic respiration:', 140, 286);
+  ctx.fillStyle = '#57534E';
+  ctx.fillText(isZh ? '  ➜ 重點：' : '  ➜ Key:', 140, 376);
+  drawRedKeyword(isZh ? '粒線體 (Mitochondria)' : 'Mitochondria (ATP)', 290, 376, 30);
+  ctx.fillStyle = '#44403C';
+  ctx.font = `500 24px ${fontSans}`;
+  ctx.fillText(isZh ? '  ※ 內膜向內摺疊形成「嵴 (Cristae)」，大幅增加反應表面積。' : '  * Inner membrane folds into Cristae to maximize ATP yield.', 140, 442);
+
+  // Mini mitochondria diagram
+  ctx.save();
+  ctx.translate(990, 260);
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 92, 50, -0.15, 0, Math.PI * 2);
+  ctx.fillStyle = '#FFF7ED';
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.strokeStyle = '#64748B';
+  ctx.lineWidth = 3;
+  ctx.moveTo(-64, 8);
+  ctx.bezierCurveTo(-42, -28, -32, 28, -14, -22);
+  ctx.bezierCurveTo(6, 26, 20, -26, 40, 20);
+  ctx.bezierCurveTo(52, -16, 62, 10, 68, -6);
+  ctx.stroke();
+  ctx.fillStyle = '#64748B';
+  ctx.font = `700 18px ${fontSans}`;
+  ctx.fillText('Cristae', -30, 72);
+  ctx.restore();
+
+  // Section 2
+  ctx.fillStyle = '#1C1917';
+  ctx.font = `800 30px ${fontSans}`;
+  ctx.fillText(isZh ? '2. 細胞膜運輸機制' : '2. Membrane Transport', 130, 526);
+  ctx.font = `500 27px ${fontSans}`;
+  ctx.fillStyle = '#292524';
+  ctx.fillText(isZh ? '• 磷脂雙層構成「流體鑲嵌模型」，具備何種特性？' : '• Fluid mosaic phospholipid bilayer exhibits:', 140, 586);
+  ctx.fillStyle = '#57534E';
+  ctx.fillText(isZh ? '  ➜ 重點：' : '  ➜ Key:', 140, 658);
+  drawRedKeyword(isZh ? '選擇性通透 (Selective)' : 'Selective Permeability', 290, 658, 30);
+  ctx.fillStyle = '#44403C';
+  ctx.font = `500 24px ${fontSans}`;
+  ctx.fillText(isZh ? '  ※ 小分子非極性物質（如 O₂、CO₂）可直接簡單擴散通過。' : '  * Non-polar gases (O2, CO2) cross freely via simple diffusion.', 140, 726);
+
+  // Section 3
+  ctx.fillStyle = '#1C1917';
+  ctx.font = `800 30px ${fontSans}`;
+  ctx.fillText(isZh ? '3. 蛋白質修飾與分泌路徑' : '3. Protein Processing & Secretion', 130, 812);
+  ctx.font = `500 27px ${fontSans}`;
+  ctx.fillStyle = '#292524';
+  ctx.fillText(isZh ? '• 核糖體合成後，負責加工、分類與打包分泌的胞器：' : '• Organelle that packages & sorts secreted proteins:', 140, 872);
+  ctx.fillStyle = '#57534E';
+  ctx.fillText(isZh ? '  ➜ 重點：' : '  ➜ Key:', 140, 943);
+  drawRedKeyword(isZh ? '高基氏體 (Golgi Body)' : 'Golgi Apparatus', 290, 943, 30);
+  ctx.fillStyle = '#44403C';
+  ctx.font = `500 24px ${fontSans}`;
+  ctx.fillText(isZh ? '  ※ 路徑口訣：粗面內質網 → 運輸囊泡 → 順面進入 → 反面分泌。' : '  * Route: Rough ER -> Transport Vesicle -> Cis face -> Trans face.', 140, 1010);
+
+  // Section 4
+  ctx.fillStyle = '#1C1917';
+  ctx.font = `800 30px ${fontSans}`;
+  ctx.fillText(isZh ? '4. 細胞能量貨幣與酵素' : '4. Cellular Energy Currency', 130, 1098);
+  ctx.font = `500 27px ${fontSans}`;
+  ctx.fillStyle = '#292524';
+  ctx.fillText(isZh ? '• 氧化磷酸化最後一步由哪種蛋白複合體驅動合成？' : '• Final enzyme complex driving ATP synthesis:', 140, 1158);
+  ctx.fillStyle = '#57534E';
+  ctx.fillText(isZh ? '  ➜ 重點：' : '  ➜ Key:', 140, 1228);
+  drawRedKeyword(isZh ? 'ATP 合成酶 (Synthase)' : 'ATP Synthase Complex', 290, 1228, 30);
+  ctx.fillStyle = '#44403C';
+  ctx.font = `500 24px ${fontSans}`;
+  ctx.fillText(isZh ? '  ※ 利用氫離子 (H⁺) 跨膜梯度推動轉子旋轉，將 ADP 轉為 ATP。' : '  * Driven by H+ proton gradient across the inner membrane.', 140, 1296);
+
+  ctx.fillStyle = '#94A3B8';
+  ctx.font = `600 21px ${fontSans}`;
+  ctx.fillText(isZh ? '✎ 試試看：切換「經典紅膜濾鏡」上下拖曳，所有紅字會瞬間隱形！' : '✎ Tip: Switch to "Red Sheet Filter" and drag over these red keywords!', 135, 1412);
+}
+
+function drawLawNote() {
+  const w = 1200, h = 1500;
+  canvas.width = w;
+  canvas.height = h;
+  drawPaperBase(w, h);
+
+  const isZh = currentLang() === 'zh-TW';
+  const fontSans = '-apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+
+  ctx.fillStyle = '#1C1917';
+  ctx.font = `900 40px ${fontSans}`;
+  ctx.fillText(isZh ? '民法總則 — 國考高頻法條速記' : 'Civil Law — Core Exam Provisions', 130, 88);
+
+  ctx.fillStyle = '#F3F1EA';
+  roundRect(ctx, 880, 48, 255, 48, 24);
+  ctx.fill();
+  ctx.fillStyle = '#57534E';
+  ctx.font = `700 22px ${fontSans}`;
+  ctx.fillText(isZh ? '★ 必背關鍵條文 ★' : '★ BAR EXAM KEY ★', 912, 80);
+
+  // Section 1
+  ctx.fillStyle = '#1C1917';
+  ctx.font = `800 30px ${fontSans}`;
+  ctx.fillText(isZh ? '一、自然人之行為能力（民法 §12–13）' : '1. Legal Capacity of Natural Persons', 130, 215);
+  ctx.font = `500 27px ${fontSans}`;
+  ctx.fillStyle = '#292524';
+  ctx.fillText(isZh ? '• 滿十八歲為成年，即依法取得何種資格？' : '• Reaching age 18 grants what legal status?', 140, 286);
+  ctx.fillStyle = '#57534E';
+  ctx.fillText(isZh ? '  ➜ 法條：' : '  ➜ Rule:', 140, 376);
+  drawRedKeyword(isZh ? '完全行為能力人' : 'Full Legal Capacity', 290, 376, 30);
+  ctx.fillStyle = '#44403C';
+  ctx.font = `500 24px ${fontSans}`;
+  ctx.fillText(isZh ? '  ※ 未滿七歲為無行為能力人；滿七歲以上未成年人為限制行為能力人。' : '  * Under 7: No capacity; Age 7 to 17: Limited capacity.', 140, 442);
+
+  // Section 2
+  ctx.fillStyle = '#1C1917';
+  ctx.font = `800 30px ${fontSans}`;
+  ctx.fillText(isZh ? '二、意思表示之瑕疵（民法 §88）' : '2. Defective Declaration of Intent', 130, 526);
+  ctx.font = `500 27px ${fontSans}`;
+  ctx.fillStyle = '#292524';
+  ctx.fillText(isZh ? '• 表意人若非因自己過失，得撤銷何種意思表示？' : '• Revocable if made without own fault:', 140, 586);
+  ctx.fillStyle = '#57534E';
+  ctx.fillText(isZh ? '  ➜ 法條：' : '  ➜ Rule:', 140, 658);
+  drawRedKeyword(isZh ? '意思表示內容錯誤' : 'Mistake in Declaration', 290, 658, 30);
+  ctx.fillStyle = '#44403C';
+  ctx.font = `500 24px ${fontSans}`;
+  ctx.fillText(isZh ? '  ※ 撤銷權之除斥期間：自意思表示後經過「一年」即消滅（§90）。' : '  * Right of revocation expires 1 year after declaration.', 140, 726);
+
+  // Section 3
+  ctx.fillStyle = '#1C1917';
+  ctx.font = `800 30px ${fontSans}`;
+  ctx.fillText(isZh ? '三、一般請求權消滅時效（民法 §125）' : '3. General Statute of Limitations', 130, 812);
+  ctx.font = `500 27px ${fontSans}`;
+  ctx.fillStyle = '#292524';
+  ctx.fillText(isZh ? '• 一般民事請求權因多久不行使而消滅？' : '• General civil claims extinguish after:', 140, 872);
+  ctx.fillStyle = '#57534E';
+  ctx.fillText(isZh ? '  ➜ 法條：' : '  ➜ Rule:', 140, 943);
+  drawRedKeyword(isZh ? '消滅時效十五年' : '15 Years Limitation', 290, 943, 30);
+  ctx.fillStyle = '#44403C';
+  ctx.font = `500 24px ${fontSans}`;
+  ctx.fillText(isZh ? '  ※ 利息、紅利、租金等定期給付債權適用 5 年短期時效（§126）。' : '  * Periodic payments (rent, interest) use 5-year period.', 140, 1010);
+
+  // Section 4
+  ctx.fillStyle = '#1C1917';
+  ctx.font = `800 30px ${fontSans}`;
+  ctx.fillText(isZh ? '四、無權處分之效力（民法 §118）' : '4. Unauthorized Disposition', 130, 1098);
+  ctx.font = `500 27px ${fontSans}`;
+  ctx.fillStyle = '#292524';
+  ctx.fillText(isZh ? '• 無權利人就權利標的物所為之處分，效力為何？' : '• Disposition made without title is:', 140, 1158);
+  ctx.fillStyle = '#57534E';
+  ctx.fillText(isZh ? '  ➜ 法條：' : '  ➜ Rule:', 140, 1228);
+  drawRedKeyword(isZh ? '效力未定（須經承認）' : 'Pending Ratification', 290, 1228, 30);
+  ctx.fillStyle = '#44403C';
+  ctx.font = `500 24px ${fontSans}`;
+  ctx.fillText(isZh ? '  ※ 經有權利人承認始生效力；若受讓人善意受讓動產則受 §801 保護。' : '  * Becomes valid upon ratification by the rightful owner.', 140, 1296);
+
+  ctx.fillStyle = '#94A3B8';
+  ctx.font = `600 21px ${fontSans}`;
+  ctx.fillText(isZh ? '✎ 試試看：切換「經典紅膜濾鏡」上下拖曳，所有紅字條文瞬間隱形！' : '✎ Tip: Try the Red Sheet Filter to test your memory on red text!', 135, 1412);
+}
+
+function renderCanvas() {
+  if (state.preset === 'custom' && state.customImg) {
+    const img = state.customImg;
+    const maxDim = 1400;
+    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+    canvas.width = Math.max(1, Math.round(img.width * scale));
+    canvas.height = Math.max(1, Math.round(img.height * scale));
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  } else if (state.preset === 'law') {
+    drawLawNote();
+  } else {
+    drawBioNote();
+  }
+}
+
+function pushUndo() {
+  state.undoStack.push(cloneTapes(state.tapes));
+  if (state.undoStack.length > 20) state.undoStack.shift();
+  el('btnUndoTape').disabled = state.undoStack.length === 0;
+}
+
+function syncUndoBtn() {
+  el('btnUndoTape').disabled = state.undoStack.length === 0;
+}
+
+// ==================== Tape Rendering & Interactions ====================
+function renderTapes() {
+  tapeLayer.innerHTML = '';
+  tapeLayer.classList.toggle('edit-mode', state.subMode === 'edit');
+  const d = dict();
+
+  state.tapes.forEach((t, idx) => {
+    const node = document.createElement('div');
+    node.className = 'tape-item';
+    if (t.revealed && state.subMode === 'study') node.classList.add('revealed');
+    if (t.status === 'known') node.classList.add('status-known');
+    if (t.status === 'again') node.classList.add('status-again');
+
+    node.style.left = t.x + '%';
+    node.style.top = t.y + '%';
+    node.style.width = t.w + '%';
+    node.style.height = t.h + '%';
+    node.style.backgroundColor = t.color;
+    node.dataset.id = t.id;
+    node.setAttribute('role', 'button');
+    node.setAttribute('tabindex', '0');
+    node.setAttribute('aria-label', `#${idx + 1} ${t.revealed ? d.btnKnown + ' / ' + d.btnAgain : d.tapToReveal}`);
+
+    const label = document.createElement('span');
+    label.className = 'tape-label';
+    label.textContent = `#${idx + 1} ${d.tapToReveal}`;
+    node.appendChild(label);
+
+    if (state.subMode === 'edit') {
+      const delBtn = document.createElement('button');
+      delBtn.className = 'tape-del';
+      delBtn.type = 'button';
+      delBtn.textContent = '×';
+      delBtn.setAttribute('aria-label', d.deleteTape);
+      delBtn.addEventListener('pointerdown', e => e.stopPropagation());
+      delBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        pushUndo();
+        state.tapes = state.tapes.filter(item => item.id !== t.id);
+        if (state.activePopoverId === t.id) state.activePopoverId = null;
+        saveTapesFor(state.preset, state.tapes);
+        renderTapes();
+        updateStats();
+      });
+      node.appendChild(delBtn);
+
+      node.addEventListener('keydown', e => {
+        if (e.key === 'Delete' || e.key === 'Backspace') {
+          e.preventDefault();
+          delBtn.click();
+        }
+      });
+    } else {
+      if (t.status === 'known' || t.status === 'again') {
+        const badge = document.createElement('span');
+        badge.className = `tape-status-badge ${t.status}`;
+        badge.textContent = t.status === 'known' ? '✓' : '!';
+        badge.setAttribute('aria-hidden', 'true');
+        node.appendChild(badge);
+      }
+
+      const toggleTape = () => {
+        t.revealed = !t.revealed;
+        playTone('peel');
+        state.activePopoverId = t.revealed ? t.id : null;
+        saveTapesFor(state.preset, state.tapes);
+        renderTapes();
+      };
+
+      node.addEventListener('click', e => {
+        e.stopPropagation();
+        toggleTape();
+      });
+      node.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleTape();
+        }
+      });
+    }
+
+    tapeLayer.appendChild(node);
+  });
+
+  // Floating grade popover with smart top/bottom flip
+  if (state.subMode === 'study' && state.activePopoverId) {
+    const target = state.tapes.find(t => t.id === state.activePopoverId && t.revealed);
+    if (target) {
+      const pop = document.createElement('div');
+      pop.className = 'grade-popover';
+      pop.addEventListener('pointerdown', e => e.stopPropagation());
+      const centerX = Math.min(80, Math.max(20, target.x + target.w / 2));
+      const openBelow = target.y < 14;
+      if (openBelow) {
+        pop.classList.add('below');
+        pop.style.top = Math.min(92, target.y + target.h) + '%';
+      } else {
+        pop.style.top = target.y + '%';
+      }
+      pop.style.left = centerX + '%';
+
+      const btnOk = document.createElement('button');
+      btnOk.type = 'button';
+      btnOk.className = 'grade-btn ok';
+      btnOk.textContent = d.btnKnown;
+      btnOk.addEventListener('click', e => {
+        e.stopPropagation();
+        target.status = 'known';
+        state.activePopoverId = null;
+        playTone('ok');
+        saveTapesFor(state.preset, state.tapes);
+        renderTapes();
+        updateStats();
+        checkAllMastered();
+      });
+
+      const btnAgain = document.createElement('button');
+      btnAgain.type = 'button';
+      btnAgain.className = 'grade-btn again';
+      btnAgain.textContent = d.btnAgain;
+      btnAgain.addEventListener('click', e => {
+        e.stopPropagation();
+        target.status = 'again';
+        state.activePopoverId = null;
+        playTone('again');
+        saveTapesFor(state.preset, state.tapes);
+        renderTapes();
+        updateStats();
+      });
+
+      pop.append(btnOk, btnAgain);
+      tapeLayer.appendChild(pop);
+    }
+  }
+}
+
+function checkAllMastered() {
+  if (state.tapes.length > 0 && state.tapes.every(t => t.status === 'known')) {
+    showToast(dict().toastMastered);
+  }
+}
+
+function updateStats() {
+  const total = state.tapes.length;
+  const known = state.tapes.filter(t => t.status === 'known').length;
+  const again = state.tapes.filter(t => t.status === 'again').length;
+  const left = total - known - again;
+  const pct = total === 0 ? 0 : Math.round((known / total) * 100);
+
+  el('progressPct').textContent = pct + '%';
+  el('progressFrac').textContent = `${known} / ${total}`;
+  el('progressFill').style.width = pct + '%';
+  el('progressTrack').setAttribute('aria-valuenow', String(pct));
+  el('statLeft').textContent = String(left);
+  el('statKnown').textContent = String(known);
+  el('statAgain').textContent = String(again);
+  el('badgeMastery').textContent = total > 0 && known === total ? '🏆' : '🔥';
+}
+
+// ==================== Drag-to-Draw New Tape (Edit Mode) ====================
+let drawStart = null;
+let previewEl = null;
+
+tapeLayer.addEventListener('pointerdown', e => {
+  if (state.mode !== 'tape' || state.subMode !== 'edit') {
+    if (state.activePopoverId && e.target === tapeLayer) {
+      state.activePopoverId = null;
+      renderTapes();
+    }
+    return;
+  }
+  if (e.target !== tapeLayer) return;
+
+  const rect = tapeLayer.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+  const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+  drawStart = { xPct, yPct };
+  isDrawing = true;
+
+  previewEl = document.createElement('div');
+  previewEl.className = 'draw-preview';
+  previewEl.style.backgroundColor = state.tapeColor;
+  previewEl.style.left = xPct + '%';
+  previewEl.style.top = yPct + '%';
+  previewEl.style.width = '0%';
+  previewEl.style.height = '0%';
+  tapeLayer.appendChild(previewEl);
+  try { tapeLayer.setPointerCapture(e.pointerId); } catch {}
+});
+
+tapeLayer.addEventListener('pointermove', e => {
+  if (!drawStart || !previewEl) return;
+  const rect = tapeLayer.getBoundingClientRect();
+  const curX = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+  const curY = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+
+  previewEl.style.left = Math.min(drawStart.xPct, curX) + '%';
+  previewEl.style.top = Math.min(drawStart.yPct, curY) + '%';
+  previewEl.style.width = Math.abs(curX - drawStart.xPct) + '%';
+  previewEl.style.height = Math.abs(curY - drawStart.yPct) + '%';
+});
+
+function finishDrawing() {
+  if (!drawStart || !previewEl) return;
+  const left = parseFloat(previewEl.style.left);
+  const top = parseFloat(previewEl.style.top);
+  const width = parseFloat(previewEl.style.width);
+  const height = parseFloat(previewEl.style.height);
+
+  previewEl.remove();
+  previewEl = null;
+  drawStart = null;
+  isDrawing = false;
+
+  if (width >= 3 && height >= 1.8) {
+    pushUndo();
+    state.tapes.push({
+      id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      x: Math.round(left * 10) / 10,
+      y: Math.round(top * 10) / 10,
+      w: Math.round(width * 10) / 10,
+      h: Math.round(height * 10) / 10,
+      color: state.tapeColor,
+      revealed: false,
+      status: 'none'
+    });
+    playTone('peel');
+    saveTapesFor(state.preset, state.tapes);
+    renderTapes();
+    updateStats();
+    showToast(dict().toastAdded);
+  }
+}
+
+tapeLayer.addEventListener('pointerup', finishDrawing);
+tapeLayer.addEventListener('pointercancel', () => {
+  if (previewEl) previewEl.remove();
+  previewEl = null;
+  drawStart = null;
+  isDrawing = false;
+});
+
+// ==================== Draggable Red Sheet Logic ====================
+function updateRedSheetUI() {
+  const pct = Math.round(state.redHeightPct);
+  const h = state.redHeightPct + '%';
+  redSheetPane.style.height = h;
+  redSheetGloss.style.height = h;
+  redSheetPane.style.opacity = (state.redOpacity / 100).toFixed(2);
+  redSheetHandle.classList.toggle('inside', state.redHeightPct > 93);
+  redSheetHandle.setAttribute('aria-valuenow', String(pct));
+  el('redHeightSlider').value = String(pct);
+  el('redHeightVal').textContent = pct + '%';
+  el('redOpacitySlider').value = String(state.redOpacity);
+  el('redOpacityVal').textContent = state.redOpacity + '%';
+}
+
+function startRedDrag(e) {
+  isDraggingRed = true;
+  try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+  moveRedDrag(e);
+}
+
+function moveRedDrag(e) {
+  if (!isDraggingRed) return;
+  const rect = stageWrap.getBoundingClientRect();
+  if (!rect.height) return;
+  const pct = ((e.clientY - rect.top) / rect.height) * 100;
+  state.redHeightPct = Math.max(6, Math.min(100, pct));
+  updateRedSheetUI();
+}
+
+function endRedDrag() {
+  if (!isDraggingRed) return;
+  isDraggingRed = false;
+  writeStorage(KEYS.redHeight, String(Math.round(state.redHeightPct)));
+}
+
+redSheetHandle.addEventListener('pointerdown', startRedDrag);
+redSheetHandle.addEventListener('pointermove', moveRedDrag);
+redSheetHandle.addEventListener('pointerup', endRedDrag);
+redSheetHandle.addEventListener('pointercancel', endRedDrag);
+redSheetHandle.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    state.redHeightPct = Math.min(100, state.redHeightPct + 5);
+    updateRedSheetUI();
+    writeStorage(KEYS.redHeight, String(Math.round(state.redHeightPct)));
+  } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    state.redHeightPct = Math.max(6, state.redHeightPct - 5);
+    updateRedSheetUI();
+    writeStorage(KEYS.redHeight, String(Math.round(state.redHeightPct)));
+  }
+});
+
+redSheetPane.addEventListener('pointerdown', startRedDrag);
+redSheetPane.addEventListener('pointermove', moveRedDrag);
+redSheetPane.addEventListener('pointerup', endRedDrag);
+redSheetPane.addEventListener('pointercancel', endRedDrag);
+
+// ==================== Mode, Preset & Source Sync ====================
+function applyMode() {
+  const isTape = state.mode === 'tape';
+  el('btnModeTape').classList.toggle('active', isTape);
+  el('btnModeTape').setAttribute('aria-selected', String(isTape));
+  el('btnModeRed').classList.toggle('active', !isTape);
+  el('btnModeRed').setAttribute('aria-selected', String(!isTape));
+  el('tapePanel').hidden = !isTape;
+  el('redPanel').hidden = isTape;
+  tapeLayer.classList.toggle('hidden', !isTape);
+  redSheetLayer.classList.toggle('hidden', isTape);
+  updateHintText();
+}
+
+function applySubMode() {
+  const isStudy = state.subMode === 'study';
+  el('btnSubStudy').classList.toggle('active', isStudy);
+  el('btnSubEdit').classList.toggle('active', !isStudy);
+  el('swatchRow').hidden = isStudy;
+  state.activePopoverId = null;
+  renderTapes();
+  updateHintText();
+}
+
+function updateSourceUI() {
+  const hasCustom = Boolean(state.customImg);
+  el('presetBio').classList.toggle('active', state.preset === 'bio');
+  el('presetLaw').classList.toggle('active', state.preset === 'law');
+  el('presetCustom').hidden = !hasCustom;
+  el('presetCustom').classList.toggle('active', state.preset === 'custom');
+  el('btnRotate').hidden = !(hasCustom && state.preset === 'custom');
+  el('btnRemoveCustom').hidden = !(hasCustom && state.preset === 'custom');
+}
+
+function updateHintText() {
+  const d = dict();
+  const hintEl = el('stageHint');
+  if (state.mode === 'redsheet') hintEl.textContent = d.hintRed;
+  else hintEl.textContent = state.subMode === 'study' ? d.hintStudy : d.hintEdit;
+}
+
+function loadPreset(name, persist = true) {
+  state.preset = name;
+  state.undoStack = [];
+  state.activePopoverId = null;
+  if (persist) writeStorage(KEYS.preset, name);
+  state.tapes = loadTapesFor(name);
+  updateSourceUI();
+  syncUndoBtn();
+  renderCanvas();
+  renderTapes();
+  updateStats();
+}
+
+function applyLang() {
+  const code = currentLang();
+  const d = dict();
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title = d.pageTitle;
+  languageSelect.options[0].textContent = d.auto;
+  languageSelect.value = langChoice || 'auto';
+
+  el('appTitle').textContent = d.appTitle;
+  el('language').setAttribute('aria-label', d.language);
+  el('help').setAttribute('aria-label', d.help);
+  el('close').setAttribute('aria-label', d.close);
+  el('btnSound').setAttribute('aria-label', state.soundOn ? d.soundOn : d.soundOff);
+  el('btnSound').title = state.soundOn ? d.soundOn : d.soundOff;
+  el('btnShare').setAttribute('aria-label', d.share);
+  el('btnShare').title = d.share;
+  el('btnRotate').setAttribute('aria-label', d.rotateLabel);
+  el('btnRotate').title = d.rotateLabel;
+  el('btnRemoveCustom').setAttribute('aria-label', d.removePhoto);
+  el('btnRemoveCustom').title = d.removePhoto;
+  el('redSheetHandle').setAttribute('aria-label', d.redPosition);
+  el('moreApps').setAttribute('aria-label', d.moreAppsAria);
+
+  const colorLabels = {
+    '#FACC15': d.colorYellow,
+    '#6EE7B7': d.colorMint,
+    '#FDA4AF': d.colorPink,
+    '#93C5FD': d.colorBlue
+  };
+  document.querySelectorAll('.swatch').forEach(sw => {
+    const lbl = colorLabels[sw.dataset.color];
+    if (lbl) {
+      sw.setAttribute('aria-label', lbl);
+      sw.title = lbl;
+    }
+  });
+
+  document.querySelectorAll('[data-text]').forEach(node => {
+    const key = node.dataset.text;
+    if (d[key]) node.textContent = d[key];
+  });
+
+  el('tapeTip').innerHTML = d.tapeTip;
+  el('redTip').innerHTML = d.redTip;
+  el('helpTape').innerHTML = d.helpTape;
+  el('helpRed').innerHTML = d.helpRed;
+  el('helpPhoto').innerHTML = d.helpPhoto;
+  el('helpPrivacy').innerHTML = d.helpPrivacy;
+
+  updateHintText();
+  renderCanvas();
+  renderTapes();
+}
+
+// ==================== Share Helper (R053: clean URL, no private data) ====================
+function shareURL() {
+  const isOfficial = location.origin === 'https://peterkuo.github.io';
+  const base = isOfficial
+    ? 'https://peterkuo.github.io/mask-study/'
+    : location.protocol === 'file:'
+      ? 'https://peterkuo.github.io/mask-study/'
+      : location.origin + location.pathname;
+  return base + '?lang=' + encodeURIComponent(currentLang());
+}
+
+async function handleShare() {
+  const d = dict();
+  const url = shareURL();
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: d.appTitle, url });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    showToast(d.shareCopied);
+  } catch {
+    window.prompt(d.sharePrompt, url);
+  }
+}
+
+// ==================== Custom Image Upload & Compression ====================
+function saveCompressedCustomImage(img) {
+  try {
+    const maxDim = 1200;
+    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+    const tmp = document.createElement('canvas');
+    tmp.width = Math.max(1, Math.round(img.width * scale));
+    tmp.height = Math.max(1, Math.round(img.height * scale));
+    const tctx = tmp.getContext('2d');
+    tctx.fillStyle = '#FFFFFF';
+    tctx.fillRect(0, 0, tmp.width, tmp.height);
+    tctx.drawImage(img, 0, 0, tmp.width, tmp.height);
+    const dataUrl = tmp.toDataURL('image/jpeg', 0.78);
+    state.customDataUrl = dataUrl;
+    if (dataUrl.length <= 1200000) {
+      writeStorage(KEYS.customImg, dataUrl);
+    } else {
+      removeStorage(KEYS.customImg);
+    }
+  } catch {
+    removeStorage(KEYS.customImg);
+  }
+}
+
+function loadCustomImageFromUrl(dataUrl, clearTapes, notify) {
+  const img = new Image();
+  img.onload = () => {
+    state.customImg = img;
+    state.customDataUrl = dataUrl;
+    if (clearTapes) {
+      state.tapes = [];
+      saveTapesFor('custom', []);
+      saveCompressedCustomImage(img);
+    }
+    state.preset = 'custom';
+    writeStorage(KEYS.preset, 'custom');
+    state.undoStack = [];
+    state.activePopoverId = null;
+    if (!clearTapes) state.tapes = loadTapesFor('custom');
+    updateSourceUI();
+    syncUndoBtn();
+    renderCanvas();
+    renderTapes();
+    updateStats();
+    if (notify) showToast(dict().toastUploaded);
+  };
+  img.onerror = () => {
+    if (notify) showToast(dict().toastInvalidImage);
+  };
+  if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+    if (notify) showToast(dict().toastInvalidImage);
+    return;
+  }
+  img.src = dataUrl;
+}
+
+// ==================== Event Bindings ====================
+el('btnModeTape').addEventListener('click', () => {
+  state.mode = 'tape';
+  writeStorage(KEYS.mode, state.mode);
+  applyMode();
+});
+el('btnModeRed').addEventListener('click', () => {
+  state.mode = 'redsheet';
+  writeStorage(KEYS.mode, state.mode);
+  applyMode();
+});
+el('btnSubStudy').addEventListener('click', () => {
+  state.subMode = 'study';
+  writeStorage(KEYS.subMode, state.subMode);
+  applySubMode();
+});
+el('btnSubEdit').addEventListener('click', () => {
+  state.subMode = 'edit';
+  writeStorage(KEYS.subMode, state.subMode);
+  applySubMode();
+});
+
+document.querySelectorAll('.swatch').forEach(sw => {
+  if (sw.dataset.color === state.tapeColor) sw.classList.add('active');
+  else sw.classList.remove('active');
+  sw.addEventListener('click', () => {
+    document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+    sw.classList.add('active');
+    state.tapeColor = sw.dataset.color;
+    writeStorage(KEYS.tapeColor, state.tapeColor);
+  });
+});
+
+el('btnUndoTape').addEventListener('click', () => {
+  if (!state.undoStack.length) return;
+  state.tapes = state.undoStack.pop();
+  state.activePopoverId = null;
+  saveTapesFor(state.preset, state.tapes);
+  syncUndoBtn();
+  renderTapes();
+  updateStats();
+  showToast(dict().toastUndone);
+});
+
+el('btnResetTapes').addEventListener('click', () => {
+  pushUndo();
+  state.tapes = PRESET_TAPES[state.preset] ? cloneTapes(PRESET_TAPES[state.preset]) : [];
+  state.activePopoverId = null;
+  saveTapesFor(state.preset, state.tapes);
+  renderTapes();
+  updateStats();
+  showToast(dict().toastResetTapes);
+});
+
+el('btnCoverAll').addEventListener('click', () => {
+  state.tapes.forEach(t => { t.revealed = false; t.status = 'none'; });
+  state.activePopoverId = null;
+  playTone('peel');
+  saveTapesFor(state.preset, state.tapes);
+  renderTapes();
+  updateStats();
+  showToast(dict().toastCovered);
+});
+
+el('btnRetryMissed').addEventListener('click', () => {
+  const missed = state.tapes.filter(t => t.status === 'again');
+  if (missed.length === 0) {
+    showToast(dict().toastNoMissed);
+    return;
+  }
+  state.tapes.forEach(t => {
+    if (t.status === 'again') t.revealed = false;
+    else if (t.status === 'known') t.revealed = true;
+  });
+  state.activePopoverId = null;
+  playTone('peel');
+  saveTapesFor(state.preset, state.tapes);
+  renderTapes();
+  showToast(dict().toastRetryMissed.replace('{n}', String(missed.length)));
+});
+
+el('btnRevealAll').addEventListener('click', () => {
+  state.tapes.forEach(t => { t.revealed = true; });
+  state.activePopoverId = null;
+  playTone('peel');
+  saveTapesFor(state.preset, state.tapes);
+  renderTapes();
+});
+
+el('redHeightSlider').addEventListener('input', e => {
+  state.redHeightPct = Number(e.target.value);
+  updateRedSheetUI();
+  writeStorage(KEYS.redHeight, String(Math.round(state.redHeightPct)));
+});
+el('redOpacitySlider').addEventListener('input', e => {
+  state.redOpacity = Number(e.target.value);
+  updateRedSheetUI();
+  writeStorage(KEYS.redOpacity, String(state.redOpacity));
+});
+el('btnRedFull').addEventListener('click', () => {
+  state.redHeightPct = 100;
+  updateRedSheetUI();
+  writeStorage(KEYS.redHeight, '100');
+});
+el('btnRedHalf').addEventListener('click', () => {
+  state.redHeightPct = 55;
+  updateRedSheetUI();
+  writeStorage(KEYS.redHeight, '55');
+});
+el('btnRedPeek').addEventListener('click', () => {
+  state.redHeightPct = 6;
+  updateRedSheetUI();
+  writeStorage(KEYS.redHeight, '6');
+});
+
+el('presetBio').addEventListener('click', () => loadPreset('bio'));
+el('presetLaw').addEventListener('click', () => loadPreset('law'));
+el('presetCustom').addEventListener('click', () => {
+  if (state.customImg) loadPreset('custom');
+});
+
+el('uploadLabel').addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    el('fileUpload').click();
+  }
+});
+
+el('fileUpload').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  if (file.type && !file.type.startsWith('image/')) {
+    showToast(dict().toastInvalidImage);
+    e.target.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = ev => {
+    if (typeof ev.target?.result === 'string') {
+      loadCustomImageFromUrl(ev.target.result, true, true);
+    }
+  };
+  reader.onerror = () => showToast(dict().toastInvalidImage);
+  reader.readAsDataURL(file);
+  e.target.value = '';
+});
+
+el('btnRotate').addEventListener('click', () => {
+  if (!state.customImg) return;
+  const img = state.customImg;
+  const tmp = document.createElement('canvas');
+  tmp.width = img.height;
+  tmp.height = img.width;
+  const tctx = tmp.getContext('2d');
+  tctx.translate(tmp.width / 2, tmp.height / 2);
+  tctx.rotate(Math.PI / 2);
+  tctx.drawImage(img, -img.width / 2, -img.height / 2);
+  const rotatedUrl = tmp.toDataURL('image/jpeg', 0.85);
+  loadCustomImageFromUrl(rotatedUrl, true, false);
+  showToast(dict().toastRotated);
+});
+
+el('btnRemoveCustom').addEventListener('click', () => {
+  state.customImg = null;
+  state.customDataUrl = null;
+  removeStorage(KEYS.customImg);
+  removeStorage(KEYS.tapesCustom);
+  loadPreset('bio');
+  showToast(dict().toastRemovedPhoto);
+});
+
+el('btnSound').addEventListener('click', () => {
+  state.soundOn = !state.soundOn;
+  el('btnSound').textContent = state.soundOn ? '🔊' : '🔇';
+  el('btnSound').setAttribute('aria-pressed', String(state.soundOn));
+  writeStorage(KEYS.sound, state.soundOn ? '1' : '0');
+  applyLang();
+});
+
+el('btnShare').addEventListener('click', handleShare);
+el('help').addEventListener('click', () => helpDialog.showModal());
+
+languageSelect.addEventListener('change', () => {
+  langChoice = matchLanguage(languageSelect.value);
+  if (langChoice) writeStorage(KEYS.lang, langChoice);
+  else removeStorage(KEYS.lang);
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  applyLang();
+});
+
+window.addEventListener('languagechange', () => {
+  if (!langChoice) applyLang();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && state.activePopoverId && !helpDialog.open) {
+    state.activePopoverId = null;
+    renderTapes();
+  }
+});
+
+// ==================== Initialize ====================
+el('version').textContent = RELEASE;
+el('btnSound').textContent = state.soundOn ? '🔊' : '🔇';
+el('btnSound').setAttribute('aria-pressed', String(state.soundOn));
+
+const savedCustomImg = readStorage(KEYS.customImg);
+if (savedCustomImg && savedCustomImg.startsWith('data:image/')) {
+  const preImg = new Image();
+  preImg.onload = () => {
+    state.customImg = preImg;
+    state.customDataUrl = savedCustomImg;
+    if (savedPreset === 'custom') {
+      loadPreset('custom', false);
+    } else {
+      updateSourceUI();
+    }
+  };
+  preImg.src = savedCustomImg;
+}
+
+loadPreset(state.preset, false);
+applyMode();
+applySubMode();
+updateRedSheetUI();
+applyLang();
+</script>
+</body>
+</html>

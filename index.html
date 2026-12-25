@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#F9F8F4">
+  <meta name="apple-mobile-web-app-title" content="MaskStudy">
+  <meta name="application-name" content="MaskStudy">
+  <meta name="description" content="MaskStudy — Snap a study sheet and drill keywords offline with pastel masking tapes or a Japanese-style red memory filter sheet.">
+  <title>MaskStudy</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="top-left">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <strong id="appTitle">MaskStudy</strong>
+        </div>
+        <small class="release" dir="ltr"><span id="version">v001</span><span> · Beta</span> <span class="credit">by TaiOne</span></small>
+      </div>
+
+      <div class="mode-switch" role="tablist" aria-label="Study mode">
+        <button class="mode-btn active" type="button" data-mode="tape" id="btnModeTape" role="tab" aria-selected="true">
+          <span aria-hidden="true">🟨</span> <span data-text="modeTape">Tape Quiz</span>
+        </button>
+        <button class="mode-btn" type="button" data-mode="redsheet" id="btnModeRed" role="tab" aria-selected="false">
+          <span aria-hidden="true">🟥</span> <span data-text="modeRed">Red Sheet Filter</span>
+        </button>
+      </div>
+
+      <div class="top-right">
+        <button class="icon-pill" type="button" id="btnSound" aria-label="Sound" aria-pressed="true">🔊</button>
+        <button class="icon-pill" type="button" id="btnShare" aria-label="Share" data-text-title="share">↗</button>
+        <select id="language" aria-label="Language"></select>
+        <button class="icon-pill help-btn" type="button" id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage-column" aria-label="Study sheet stage">
+      <div class="source-bar">
+        <div class="source-pills">
+          <button class="source-chip active" type="button" data-preset="bio" id="presetBio">
+            <span aria-hidden="true">🧬</span> <span data-text="presetBio">Cell Biology Notes</span>
+          </button>
+          <button class="source-chip" type="button" data-preset="law" id="presetLaw">
+            <span aria-hidden="true">⚖️</span> <span data-text="presetLaw">Civil Law Notes</span>
+          </button>
+          <button class="source-chip" type="button" data-preset="custom" id="presetCustom" hidden>
+            <span aria-hidden="true">🖼️</span> <span data-text="customSheet">My Photo</span>
+          </button>
+          <label class="source-chip upload-chip" for="fileUpload" tabindex="0" role="button" id="uploadLabel">
+            <span aria-hidden="true">📷</span> <span data-text="uploadBtn">Upload Photo</span>
+          </label>
+          <input type="file" id="fileUpload" accept="image/*" hidden>
+          <button class="source-chip util-chip" type="button" id="btnRotate" hidden aria-label="Rotate 90 degrees">↻</button>
+          <button class="source-chip util-chip" type="button" id="btnRemoveCustom" hidden aria-label="Remove uploaded photo">✕</button>
+        </div>
+        <div class="hint-badge" id="stageHint"></div>
+      </div>
+
+      <div class="notebook-frame">
+        <div class="stage-wrap" id="stageWrap">
+          <canvas id="noteCanvas" width="1200" height="1500"></canvas>
+
+          <div class="tape-layer" id="tapeLayer"></div>
+
+          <div class="redsheet-layer hidden" id="redSheetLayer">
+            <div class="red-sheet-pane" id="redSheetPane"></div>
+            <div class="red-sheet-gloss" id="redSheetGloss">
+              <div class="red-sheet-handle" id="redSheetHandle" role="slider" tabindex="0" aria-valuemin="6" aria-valuemax="100" aria-valuenow="62" aria-label="Red sheet height">
+                <span aria-hidden="true">⇅</span>
+                <span data-text="dragRed">Drag Red Sheet Up / Down</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div id="tapePanel" class="panel-group">
+        <div class="card">
+          <h2 class="card-title"><span data-text="tapeActionTitle">Tape Mode</span></h2>
+          <div class="submode-grid">
+            <button class="submode-btn active" type="button" id="btnSubStudy">
+              <span class="emoji" aria-hidden="true">🎯</span>
+              <span data-text="subStudy">Quiz Mode</span>
+            </button>
+            <button class="submode-btn" type="button" id="btnSubEdit">
+              <span class="emoji" aria-hidden="true">✏️</span>
+              <span data-text="subEdit">Draw Tape</span>
+            </button>
+          </div>
+
+          <div class="edit-tools" id="swatchRow" hidden>
+            <div class="swatch-row">
+              <span class="swatch-label" data-text="tapeColor">Tape Color</span>
+              <div class="swatches" id="swatches">
+                <button class="swatch active" type="button" data-color="#FACC15" style="background:#FACC15" aria-label="Yellow"></button>
+                <button class="swatch" type="button" data-color="#6EE7B7" style="background:#6EE7B7" aria-label="Mint"></button>
+                <button class="swatch" type="button" data-color="#FDA4AF" style="background:#FDA4AF" aria-label="Pink"></button>
+                <button class="swatch" type="button" data-color="#93C5FD" style="background:#93C5FD" aria-label="Blue"></button>
+              </div>
+            </div>
+            <div class="mini-actions">
+              <button class="mini-btn" type="button" id="btnUndoTape" disabled>↶ <span data-text="undoTape">Undo</span></button>
+              <button class="mini-btn" type="button" id="btnResetTapes">↺ <span data-text="resetTapes">Reset</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">
+            <span data-text="progressTitle">Study Progress</span>
+            <span id="badgeMastery" aria-hidden="true">🔥</span>
+          </h2>
+          <div class="progress-header">
+            <span class="progress-pct" id="progressPct">0%</span>
+            <span class="progress-frac" id="progressFrac">0 / 4</span>
+          </div>
+          <div class="progress-track" role="progressbar" id="progressTrack" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-box">
+              <div class="stat-num" id="statLeft">4</div>
+              <div class="stat-cap" data-text="statLeft">Remaining</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num ok" id="statKnown">0</div>
+              <div class="stat-cap" data-text="statKnown">Mastered</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num again" id="statAgain">0</div>
+              <div class="stat-cap" data-text="statAgain">Review</div>
+            </div>
+          </div>
+
+          <div class="btn-stack">
+            <button class="action-btn primary" type="button" id="btnCoverAll"><span aria-hidden="true">🔄</span> <span data-text="coverAll">Re-cover All Tapes</span></button>
+            <button class="action-btn" type="button" id="btnRetryMissed"><span aria-hidden="true">🎯</span> <span data-text="retryMissed">Retry "Review" Only</span></button>
+            <button class="action-btn" type="button" id="btnRevealAll"><span aria-hidden="true">👁️</span> <span data-text="revealAll">Reveal All Answers</span></button>
+          </div>
+        </div>
+
+        <div class="tip-box" id="tapeTip"></div>
+      </div>
+
+      <div id="redPanel" class="panel-group" hidden>
+        <div class="card">
+          <h2 class="card-title">
+            <span data-text="redControlTitle">Red Sheet Controls</span>
+            <span aria-hidden="true">🇯🇵</span>
+          </h2>
+
+          <div class="slider-group">
+            <div class="slider-label">
+              <label for="redHeightSlider" data-text="redPosition">Sheet Height</label>
+              <span id="redHeightVal">62%</span>
+            </div>
+            <input type="range" id="redHeightSlider" min="6" max="100" value="62">
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label">
+              <label for="redOpacitySlider" data-text="redDensity">Filter Strength</label>
+              <span id="redOpacityVal">100%</span>
+            </div>
+            <input type="range" id="redOpacitySlider" min="40" max="100" value="100">
+          </div>
+
+          <div class="btn-stack">
+            <button class="action-btn accent-red" type="button" id="btnRedFull"><span aria-hidden="true">🟥</span> <span data-text="redFull">Full Page Cover</span></button>
+            <button class="action-btn" type="button" id="btnRedHalf"><span aria-hidden="true">📑</span> <span data-text="redHalf">Half Sheet Slider</span></button>
+            <button class="action-btn" type="button" id="btnRedPeek"><span aria-hidden="true">👀</span> <span data-text="redPeek">Lift Sheet to Peek</span></button>
+          </div>
+        </div>
+
+        <div class="tip-box" id="redTip"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-section">
+      <p id="helpTape"></p>
+      <p id="helpRed"></p>
+      <p id="helpPhoto"></p>
+      <p id="helpPrivacy"></p>
+    </div>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="mask-study.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore more apps by TaiOne ↗</a>
+      </div>
+    </footer>
+  </dialog>
+</body>
+</html>
