@@ -2,7 +2,7 @@
 
 此為獨立的 GitHub Pages Web App（公開顯示名稱：EN `MaskStudy`／繁中 `紅膜挖空`）。開工先讀相鄰的 `../webapp-kit/AGENTS.md` 及其共用章節；無法存取時讀 [完整規則快照](docs/WEBAPP-RULES.md)。一律使用繁體中文（台灣）溝通。
 
-- 每次施工先從共用庫執行 `node tools/audit.mjs changes mask-study` 核對規範與收件匣，再依序閱讀 `README.md`、`docs/HANDOFF.md`、`docs/KNOWLEDGE.md`、`docs/RIGHTS.md` 與 Git 狀態。嚴格隔離，不主動讀其他 App 專案。
+- 每次施工先從共用庫執行 `node tools/audit.mjs changes mask-study` 核對規範與收件匣，再依序閱讀 `README.md`、`docs/HANDOFF.md`、`docs/KNOWLEDGE.md`（**必先完整讀完第一層「願景／憲法／真人原話」與第二層「給人看的技術真相」，絕不擅改真人原話與憲法**）、`docs/RIGHTS.md` 與 Git 狀態。嚴格隔離，不主動讀其他 App 專案。使用者說「`收尾`」時依共用庫標準收尾 SOP 執行。
 - 動手寫入前先依 `../webapp-kit/tools/lock.mjs` 取得專案鎖；同步公開清單時一次取得 `mask-study,webApps`。
 - 修改 App 交付內容後先執行 `node tools/prepare-preview.mjs` 預先編版與重建 `offline.html`，並執行 `node --test tools/verify.mjs` 與產品煙霧測試。
 - 發布時在乾淨 `main` 上執行 `node tools/publish.mjs`（或 `node ../webapp-kit/tools/publish-app.mjs mask-study --publish`）；維持 `version.js` 為純三位數版號（`v001`、`v002`…），`Beta` 標記僅顯示於頁首 UI（`v001 · Beta`）與公開清單 `data-beta`。

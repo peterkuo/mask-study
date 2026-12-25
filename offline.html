@@ -8,29 +8,38 @@
   <meta name="apple-mobile-web-app-title" content="MaskStudy">
   <meta name="application-name" content="MaskStudy">
   <meta name="description" content="MaskStudy — Snap a study sheet and drill keywords offline with pastel masking tapes or a Japanese-style red memory filter sheet.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MaskStudy — Red Sheet &amp; Tape Quiz">
+  <meta property="og:description" content="Snap a study sheet and drill keywords offline with pastel masking tapes or a Japanese-style red memory filter sheet.">
+  <meta property="og:url" content="https://peterkuo.github.io/mask-study/">
   <title>MaskStudy</title>
   <meta name="robots" content="noindex">
   <style>
 :root {
-  --bg-paper: #F9F8F4;
-  --bg-grid: rgba(120, 113, 108, 0.09);
+  --bg: #F9F8F4;
   --surface: #FFFFFF;
-  --surface-soft: #F3F1EA;
   --ink: #1C1917;
-  --ink-muted: #78716C;
-  --border: #E7E5DF;
+  --accent: #EF4444;
+  --line: #E7E5DF;
+  --radius: 12px;
+  --tap-min: 44px;
+  --bg-paper: var(--bg);
+  --bg-grid: rgba(120, 113, 108, 0.09);
+  --surface-soft: #F3F1EA;
+  --ink-muted: #57534E;
+  --border: var(--line);
   --tape-yellow: #FACC15;
   --tape-mint: #6EE7B7;
   --tape-pink: #FDA4AF;
   --tape-blue: #93C5FD;
-  --red-accent: #EF4444;
-  --red-deep: #DC2626;
-  --green-ok: #16A34A;
+  --red-accent: var(--accent);
+  --red-deep: #B91C1C;
+  --green-ok: #15803D;
   --shadow-sm: 0 2px 8px rgba(28, 25, 23, 0.05);
   --shadow-md: 0 10px 30px rgba(28, 25, 23, 0.08);
   --shadow-tape: 0 3px 8px rgba(28, 25, 23, 0.14);
   --radius-lg: 18px;
-  --radius-md: 12px;
+  --radius-md: var(--radius);
   --radius-pill: 999px;
   --top-gap: 40px;
 }
@@ -141,7 +150,7 @@ body {
 }
 
 .release .credit {
-  color: #9A938C;
+  color: #655E57;
   font-weight: 500;
 }
 
@@ -159,7 +168,7 @@ body {
   border: none;
   background: transparent;
   padding: 7px 14px;
-  min-height: 36px;
+  min-height: 40px;
   border-radius: var(--radius-pill);
   font: inherit;
   font-size: 13px;
@@ -169,21 +178,23 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.12s ease;
   white-space: nowrap;
   touch-action: manipulation;
 }
 
+.mode-btn:active { transform: scale(0.98); }
+
 .mode-btn.active[data-mode="tape"] {
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 2px 8px rgba(250, 204, 21, 0.38);
+  box-shadow: 0 2px 8px rgba(250, 204, 21, 0.4);
 }
 
 .mode-btn.active[data-mode="redsheet"] {
-  background: var(--red-accent);
+  background: var(--red-deep);
   color: #FFFFFF;
-  box-shadow: 0 2px 10px rgba(239, 68, 68, 0.35);
+  box-shadow: 0 2px 10px rgba(185, 28, 28, 0.3);
 }
 
 .top-right {
@@ -198,21 +209,32 @@ body {
   background: var(--surface);
   color: var(--ink);
   border-radius: var(--radius-pill);
-  min-width: 40px;
-  min-height: 38px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   padding: 6px 10px;
   font: inherit;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
   box-shadow: var(--shadow-sm);
   touch-action: manipulation;
+}
+
+.icon-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .icon-pill:hover,
 #language:hover {
   background: var(--surface-soft);
+  border-color: #D6D3CD;
+}
+
+.icon-pill:active {
+  transform: scale(0.96);
 }
 
 #language {
@@ -266,20 +288,21 @@ body {
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--ink-muted);
-  padding: 7px 12px;
-  min-height: 36px;
+  padding: 7px 14px;
+  min-height: var(--tap-min);
   border-radius: var(--radius-pill);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
   display: inline-flex;
   align-items: center;
   gap: 5px;
   touch-action: manipulation;
 }
 
+.source-chip:active { transform: scale(0.97); }
 .source-chip:hover { border-color: #C7C3BA; color: var(--ink); }
 
 .source-chip.active {
@@ -290,14 +313,14 @@ body {
 
 .upload-chip {
   background: #FFFBEB;
-  border-color: #FDE68A;
-  color: #92400E;
+  border-color: #FCD34D;
+  color: #78350F;
 }
 
-.upload-chip:hover { background: #FEF3C7; color: #78350F; }
+.upload-chip:hover { background: #FEF3C7; color: #451A03; }
 
 .util-chip {
-  min-width: 36px;
+  min-width: var(--tap-min);
   justify-content: center;
   padding-inline: 10px;
   font-weight: 800;
@@ -306,10 +329,13 @@ body {
 .hint-badge {
   font-size: 12px;
   color: var(--ink-muted);
-  background: rgba(255, 255, 255, 0.8);
-  padding: 5px 11px;
+  background: rgba(255, 255, 255, 0.88);
+  padding: 6px 12px;
+  min-height: 30px;
+  display: inline-flex;
+  align-items: center;
   border-radius: var(--radius-pill);
-  border: 1px dashed #D6D3CD;
+  border: 1px dashed #C7C3BA;
 }
 
 /* Notebook Stage */
@@ -396,13 +422,15 @@ body {
 
 .tape-label {
   font-size: 11px;
+  line-height: 1;
   font-weight: 800;
-  color: rgba(28, 25, 23, 0.58);
+  color: rgba(28, 25, 23, 0.78);
   letter-spacing: 0.03em;
   pointer-events: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  max-width: 100%;
   padding: 0 6px;
 }
 
@@ -497,19 +525,21 @@ body {
 .grade-btn {
   border: none;
   border-radius: var(--radius-pill);
-  padding: 6px 12px;
+  min-height: 36px;
+  padding: 7px 14px;
   font: inherit;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
   color: #fff;
-  transition: transform 0.12s ease;
+  transition: transform 0.12s ease, opacity 0.12s ease;
   touch-action: manipulation;
 }
 
+.grade-btn:hover { opacity: 0.94; }
 .grade-btn:active { transform: scale(0.95); }
-.grade-btn.ok { background: #16A34A; }
-.grade-btn.again { background: #EF4444; }
+.grade-btn.ok { background: var(--green-ok); }
+.grade-btn.again { background: var(--red-deep); }
 
 .draw-preview {
   position: absolute;
@@ -565,23 +595,25 @@ body {
 .red-sheet-handle {
   position: absolute;
   left: 50%;
-  bottom: -18px;
+  bottom: -22px;
   transform: translateX(-50%);
   pointer-events: auto;
   cursor: ns-resize;
   background: #FFFFFF;
-  border: 2px solid var(--red-accent);
+  border: 2px solid var(--red-deep);
   color: var(--red-deep);
-  padding: 6px 16px;
+  min-height: var(--tap-min);
+  padding: 8px 18px;
   border-radius: var(--radius-pill);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  box-shadow: 0 6px 18px rgba(220, 38, 38, 0.28);
+  box-shadow: 0 6px 18px rgba(185, 28, 28, 0.24);
   white-space: nowrap;
   touch-action: none;
+  transition: transform 0.12s ease, background-color 0.15s ease;
 }
 
 .red-sheet-handle.inside {
@@ -683,22 +715,23 @@ body {
 .swatches { display: flex; gap: 8px; }
 
 .swatch {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
   border: 2px solid transparent;
   cursor: pointer;
-  transition: transform 0.15s ease;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
   padding: 0;
+  touch-action: manipulation;
 }
 
-.swatch:hover { transform: scale(1.08); }
+.swatch:hover { transform: scale(1.06); }
 
 .swatch.active {
   border-color: var(--ink);
-  transform: scale(1.1);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  transform: scale(1.08);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
 .mini-actions {
@@ -713,13 +746,16 @@ body {
   color: var(--ink);
   border-radius: 10px;
   padding: 7px 10px;
-  min-height: 36px;
+  min-height: var(--tap-min);
   font: inherit;
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+  touch-action: manipulation;
 }
+
+.mini-btn:active:not(:disabled) { transform: scale(0.98); }
 
 .mini-btn:hover:not(:disabled) { background: var(--surface-soft); }
 .mini-btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -826,12 +862,12 @@ body {
 .action-btn.primary:hover { background: #292524; }
 
 .action-btn.accent-red {
-  background: var(--red-accent);
+  background: var(--red-deep);
   color: #FFFFFF;
-  border-color: var(--red-accent);
+  border-color: var(--red-deep);
 }
 
-.action-btn.accent-red:hover { background: var(--red-deep); }
+.action-btn.accent-red:hover { background: #991B1B; }
 
 /* Sliders */
 .slider-group { margin: 0 0 14px; }
@@ -1036,13 +1072,61 @@ footer a {
   color: #1D4ED8;
   text-decoration: none;
   font-weight: 600;
-  min-height: 36px;
+  min-height: var(--tap-min);
   display: inline-flex;
   align-items: center;
 }
 
 footer a:hover { text-decoration: underline; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
+
+/* Error Escape Hatch Banner */
+.error-banner {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+  transform: translateX(-50%);
+  width: min(calc(100vw - 24px), 34rem);
+  z-index: 80;
+  background: #FEF2F2;
+  color: #7F1D1D;
+  border: 1.5px solid #FCA5A5;
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 32px rgba(127, 29, 29, 0.2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.error-banner-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.error-banner-btn {
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid #991B1B;
+  background: #991B1B;
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.error-banner-btn.subtle {
+  background: #FFFFFF;
+  color: #7F1D1D;
+  border-color: #FCA5A5;
+}
 
 /* Responsive Mobile (<= 900px, tested at 390x844) */
 @media (max-width: 900px) {
@@ -1076,11 +1160,21 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
 
   .mode-btn {
     flex: 1;
+    min-height: var(--tap-min);
     justify-content: center;
     padding: 8px 10px;
   }
 
   .hint-badge { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
@@ -1261,6 +1355,14 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <div class="error-banner" id="errorBanner" role="alert" hidden>
+    <span class="error-banner-msg" data-text="errorBannerMsg">Something went wrong. Your saved notes are safe.</span>
+    <div class="error-banner-actions">
+      <button class="error-banner-btn" type="button" id="btnErrorReload" data-text="errorReload">Reload</button>
+      <button class="error-banner-btn subtle" type="button" id="btnErrorReset" data-text="errorReset">Reset settings</button>
+    </div>
+  </div>
+
   <dialog id="helpDialog" aria-labelledby="guide">
     <form method="dialog" class="dialog-head">
       <h2 id="guide" data-text="help">Help</h2>
@@ -1305,7 +1407,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1909,6 +2011,10 @@ const appEn = {
   toastResetTapes: 'Reset tapes for this sheet.',
   toastMastered: '🎉 100% Mastered! You nailed this sheet!',
   toastRemovedPhoto: 'Removed uploaded photo.',
+  toastSettingsReset: 'Settings reset to defaults.',
+  errorBannerMsg: 'Something went wrong. Your saved notes are safe.',
+  errorReload: 'Reload',
+  errorReset: 'Reset settings',
   tapToReveal: 'Tap',
   helpTape: '<b>Tape Quiz:</b> Tap any pastel tape to reveal the answer underneath, then mark <b>Got it</b> or <b>Again</b>. Switch to <b>Draw Tape</b> to drag new tapes onto any spot; use <b>Retry "Review" Only</b> to drill weak spots.',
   helpRed: '<b>Red Sheet Filter:</b> Drag the handle or move the sliders to slide the crimson multiply sheet over red-ink notes. Adjust <b>Filter Strength</b> to match photo lighting.',
@@ -1977,6 +2083,10 @@ const appZhTW = {
   toastResetTapes: '已重設這份講義的膠帶。',
   toastMastered: '🎉 全部背起來了！考前完勝！',
   toastRemovedPhoto: '已移除上傳的講義照片。',
+  toastSettingsReset: '已重設為預設值。',
+  errorBannerMsg: '發生未預期的錯誤，你的本地筆記資料未受影響。',
+  errorReload: '重新載入',
+  errorReset: '重設設定',
   tapToReveal: '點擊翻開',
   helpTape: '<b>膠帶挖空測驗：</b>點擊膠帶即可翻開對答案，標記「<b>背起來了</b>」或「<b>再考一次</b>」。切至「<b>拖曳貼膠帶</b>」可自由框選新遮罩；用「<b>只蓋『再考一次』</b>」反覆刷不熟項目。',
   helpRed: '<b>經典紅膜濾鏡：</b>上下拖曳紅色滑片或調整滑桿，以正片疊底濾鏡讓紅筆字隱形；調整「<b>濾鏡濃度</b>」以適應不同拍照亮度。',
@@ -2016,7 +2126,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 'use strict';
 
 const STORAGE_PREFIX = 'mask-study.';
+const SCHEMA_VERSION = '1';
 const KEYS = {
+  schemaVersion: STORAGE_PREFIX + 'schemaVersion',
   lang: STORAGE_PREFIX + 'language',
   sound: STORAGE_PREFIX + 'sound',
   mode: STORAGE_PREFIX + 'mode',
@@ -2058,6 +2170,26 @@ function removeStorage(key) {
   try { localStorage.removeItem(key); } catch {}
 }
 
+function ensureSchema() {
+  const saved = readStorage(KEYS.schemaVersion);
+  if (saved !== SCHEMA_VERSION) {
+    // Future migrations go here; keep existing valid keys intact on v1 stamp.
+    writeStorage(KEYS.schemaVersion, SCHEMA_VERSION);
+  }
+}
+
+function resetAllSettings() {
+  Object.values(KEYS).forEach(k => removeStorage(k));
+  writeStorage(KEYS.schemaVersion, SCHEMA_VERSION);
+}
+
+function reloadSafe() {
+  if (location.protocol === 'file:') history.go(0);
+  else location.replace(location.href);
+}
+
+ensureSchema();
+
 function el(id) { return document.getElementById(id); }
 
 function cloneTapes(list) {
@@ -2082,10 +2214,14 @@ function loadTapesFor(preset) {
       if (Array.isArray(parsed)) {
         const clean = parsed
           .filter(t => t && Number.isFinite(t.x) && Number.isFinite(t.y) && Number.isFinite(t.w) && Number.isFinite(t.h))
-          .filter(t => t.w >= 2 && t.h >= 1.5 && t.x >= 0 && t.y >= 0 && t.x <= 100 && t.y <= 100);
+          .filter(t => t.w >= 2 && t.h >= 1.5 && t.x >= 0 && t.y >= 0 && t.x <= 100 && t.y <= 100 && t.x + t.w <= 102 && t.y + t.h <= 102);
         if (clean.length > 0 || preset === 'custom') return cloneTapes(clean);
+      } else {
+        removeStorage(key);
       }
-    } catch {}
+    } catch {
+      removeStorage(key);
+    }
   }
   return PRESET_TAPES[preset] ? cloneTapes(PRESET_TAPES[preset]) : [];
 }
@@ -2198,8 +2334,20 @@ function showToast(msg) {
   toastEl.textContent = msg;
   toastEl.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
 }
+
+let errorShown = false;
+function showErrorBanner() {
+  if (errorShown) return;
+  const banner = el('errorBanner');
+  if (!banner) return;
+  errorShown = true;
+  banner.hidden = false;
+}
+
+window.addEventListener('error', () => showErrorBanner());
+window.addEventListener('unhandledrejection', () => showErrorBanner());
 
 // ==================== High-Resolution Stationery Note Renderer ====================
 function roundRect(c, x, y, w, h, r) {
@@ -2358,7 +2506,7 @@ function drawBioNote() {
   ctx.font = `500 24px ${fontSans}`;
   ctx.fillText(isZh ? '  ※ 利用氫離子 (H⁺) 跨膜梯度推動轉子旋轉，將 ADP 轉為 ATP。' : '  * Driven by H+ proton gradient across the inner membrane.', 140, 1296);
 
-  ctx.fillStyle = '#94A3B8';
+  ctx.fillStyle = '#64748B';
   ctx.font = `600 21px ${fontSans}`;
   ctx.fillText(isZh ? '✎ 試試看：切換「經典紅膜濾鏡」上下拖曳，所有紅字會瞬間隱形！' : '✎ Tip: Switch to "Red Sheet Filter" and drag over these red keywords!', 135, 1412);
 }
@@ -2439,7 +2587,7 @@ function drawLawNote() {
   ctx.font = `500 24px ${fontSans}`;
   ctx.fillText(isZh ? '  ※ 經有權利人承認始生效力；若受讓人善意受讓動產則受 §801 保護。' : '  * Becomes valid upon ratification by the rightful owner.', 140, 1296);
 
-  ctx.fillStyle = '#94A3B8';
+  ctx.fillStyle = '#64748B';
   ctx.font = `600 21px ${fontSans}`;
   ctx.fillText(isZh ? '✎ 試試看：切換「經典紅膜濾鏡」上下拖曳，所有紅字條文瞬間隱形！' : '✎ Tip: Try the Red Sheet Filter to test your memory on red text!', 135, 1412);
 }
@@ -2706,13 +2854,15 @@ function finishDrawing() {
   }
 }
 
-tapeLayer.addEventListener('pointerup', finishDrawing);
-tapeLayer.addEventListener('pointercancel', () => {
+function cancelActiveDraw() {
   if (previewEl) previewEl.remove();
   previewEl = null;
   drawStart = null;
   isDrawing = false;
-});
+}
+
+tapeLayer.addEventListener('pointerup', finishDrawing);
+tapeLayer.addEventListener('pointercancel', cancelActiveDraw);
 
 // ==================== Draggable Red Sheet Logic ====================
 function updateRedSheetUI() {
@@ -2723,6 +2873,7 @@ function updateRedSheetUI() {
   redSheetPane.style.opacity = (state.redOpacity / 100).toFixed(2);
   redSheetHandle.classList.toggle('inside', state.redHeightPct > 93);
   redSheetHandle.setAttribute('aria-valuenow', String(pct));
+  redSheetHandle.setAttribute('aria-valuetext', pct + '%');
   el('redHeightSlider').value = String(pct);
   el('redHeightVal').textContent = pct + '%';
   el('redOpacitySlider').value = String(state.redOpacity);
@@ -2775,6 +2926,8 @@ redSheetPane.addEventListener('pointercancel', endRedDrag);
 
 // ==================== Mode, Preset & Source Sync ====================
 function applyMode() {
+  cancelActiveDraw();
+  isDraggingRed = false;
   const isTape = state.mode === 'tape';
   el('btnModeTape').classList.toggle('active', isTape);
   el('btnModeTape').setAttribute('aria-selected', String(isTape));
@@ -2788,6 +2941,7 @@ function applyMode() {
 }
 
 function applySubMode() {
+  cancelActiveDraw();
   const isStudy = state.subMode === 'study';
   el('btnSubStudy').classList.toggle('active', isStudy);
   el('btnSubEdit').classList.toggle('active', !isStudy);
@@ -2904,12 +3058,29 @@ async function handleShare() {
       if (err && err.name === 'AbortError') return;
     }
   }
-  try {
-    await navigator.clipboard.writeText(url);
-    showToast(d.shareCopied);
-  } catch {
-    window.prompt(d.sharePrompt, url);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast(d.shareCopied);
+      return;
+    } catch {}
   }
+  try {
+    const tmp = document.createElement('textarea');
+    tmp.value = url;
+    tmp.setAttribute('readonly', '');
+    tmp.style.position = 'fixed';
+    tmp.style.opacity = '0';
+    document.body.appendChild(tmp);
+    tmp.select();
+    const ok = document.execCommand('copy');
+    tmp.remove();
+    if (ok) {
+      showToast(d.shareCopied);
+      return;
+    }
+  } catch {}
+  window.prompt(d.sharePrompt, url);
 }
 
 // ==================== Custom Image Upload & Compression ====================
@@ -2978,6 +3149,16 @@ el('btnModeRed').addEventListener('click', () => {
   state.mode = 'redsheet';
   writeStorage(KEYS.mode, state.mode);
   applyMode();
+});
+['btnModeTape', 'btnModeRed'].forEach((id, idx) => {
+  el(id).addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const nextId = idx === 0 ? 'btnModeRed' : 'btnModeTape';
+      el(nextId).focus();
+      el(nextId).click();
+    }
+  });
 });
 el('btnSubStudy').addEventListener('click', () => {
   state.subMode = 'study';
@@ -3149,6 +3330,12 @@ el('btnSound').addEventListener('click', () => {
 
 el('btnShare').addEventListener('click', handleShare);
 el('help').addEventListener('click', () => helpDialog.showModal());
+el('btnErrorReload').addEventListener('click', reloadSafe);
+el('btnErrorReset').addEventListener('click', () => {
+  resetAllSettings();
+  showToast(dict().toastSettingsReset);
+  reloadSafe();
+});
 
 languageSelect.addEventListener('change', () => {
   langChoice = matchLanguage(languageSelect.value);
@@ -3167,9 +3354,19 @@ window.addEventListener('languagechange', () => {
 });
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && state.activePopoverId && !helpDialog.open) {
-    state.activePopoverId = null;
-    renderTapes();
+  const tag = (e.target && e.target.tagName) || '';
+  const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(e.target && e.target.isContentEditable);
+  if (e.key === 'Escape') {
+    if (isDrawing) cancelActiveDraw();
+    if (state.activePopoverId && !helpDialog.open) {
+      state.activePopoverId = null;
+      renderTapes();
+    }
+    return;
+  }
+  if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === '?' && !helpDialog.open) {
+    e.preventDefault();
+    helpDialog.showModal();
   }
 });
 
@@ -3190,6 +3387,7 @@ if (savedCustomImg && savedCustomImg.startsWith('data:image/')) {
       updateSourceUI();
     }
   };
+  preImg.onerror = () => removeStorage(KEYS.customImg);
   preImg.src = savedCustomImg;
 }
 

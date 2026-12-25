@@ -1,7 +1,9 @@
 'use strict';
 
 const STORAGE_PREFIX = 'mask-study.';
+const SCHEMA_VERSION = '1';
 const KEYS = {
+  schemaVersion: STORAGE_PREFIX + 'schemaVersion',
   lang: STORAGE_PREFIX + 'language',
   sound: STORAGE_PREFIX + 'sound',
   mode: STORAGE_PREFIX + 'mode',
@@ -43,6 +45,26 @@ function removeStorage(key) {
   try { localStorage.removeItem(key); } catch {}
 }
 
+function ensureSchema() {
+  const saved = readStorage(KEYS.schemaVersion);
+  if (saved !== SCHEMA_VERSION) {
+    // Future migrations go here; keep existing valid keys intact on v1 stamp.
+    writeStorage(KEYS.schemaVersion, SCHEMA_VERSION);
+  }
+}
+
+function resetAllSettings() {
+  Object.values(KEYS).forEach(k => removeStorage(k));
+  writeStorage(KEYS.schemaVersion, SCHEMA_VERSION);
+}
+
+function reloadSafe() {
+  if (location.protocol === 'file:') history.go(0);
+  else location.replace(location.href);
+}
+
+ensureSchema();
+
 function el(id) { return document.getElementById(id); }
 
 function cloneTapes(list) {
@@ -67,10 +89,14 @@ function loadTapesFor(preset) {
       if (Array.isArray(parsed)) {
         const clean = parsed
           .filter(t => t && Number.isFinite(t.x) && Number.isFinite(t.y) && Number.isFinite(t.w) && Number.isFinite(t.h))
-          .filter(t => t.w >= 2 && t.h >= 1.5 && t.x >= 0 && t.y >= 0 && t.x <= 100 && t.y <= 100);
+          .filter(t => t.w >= 2 && t.h >= 1.5 && t.x >= 0 && t.y >= 0 && t.x <= 100 && t.y <= 100 && t.x + t.w <= 102 && t.y + t.h <= 102);
         if (clean.length > 0 || preset === 'custom') return cloneTapes(clean);
+      } else {
+        removeStorage(key);
       }
-    } catch {}
+    } catch {
+      removeStorage(key);
+    }
   }
   return PRESET_TAPES[preset] ? cloneTapes(PRESET_TAPES[preset]) : [];
 }
@@ -183,8 +209,20 @@ function showToast(msg) {
   toastEl.textContent = msg;
   toastEl.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
 }
+
+let errorShown = false;
+function showErrorBanner() {
+  if (errorShown) return;
+  const banner = el('errorBanner');
+  if (!banner) return;
+  errorShown = true;
+  banner.hidden = false;
+}
+
+window.addEventListener('error', () => showErrorBanner());
+window.addEventListener('unhandledrejection', () => showErrorBanner());
 
 // ==================== High-Resolution Stationery Note Renderer ====================
 function roundRect(c, x, y, w, h, r) {
@@ -343,7 +381,7 @@ function drawBioNote() {
   ctx.font = `500 24px ${fontSans}`;
   ctx.fillText(isZh ? '  ※ 利用氫離子 (H⁺) 跨膜梯度推動轉子旋轉，將 ADP 轉為 ATP。' : '  * Driven by H+ proton gradient across the inner membrane.', 140, 1296);
 
-  ctx.fillStyle = '#94A3B8';
+  ctx.fillStyle = '#64748B';
   ctx.font = `600 21px ${fontSans}`;
   ctx.fillText(isZh ? '✎ 試試看：切換「經典紅膜濾鏡」上下拖曳，所有紅字會瞬間隱形！' : '✎ Tip: Switch to "Red Sheet Filter" and drag over these red keywords!', 135, 1412);
 }
@@ -424,7 +462,7 @@ function drawLawNote() {
   ctx.font = `500 24px ${fontSans}`;
   ctx.fillText(isZh ? '  ※ 經有權利人承認始生效力；若受讓人善意受讓動產則受 §801 保護。' : '  * Becomes valid upon ratification by the rightful owner.', 140, 1296);
 
-  ctx.fillStyle = '#94A3B8';
+  ctx.fillStyle = '#64748B';
   ctx.font = `600 21px ${fontSans}`;
   ctx.fillText(isZh ? '✎ 試試看：切換「經典紅膜濾鏡」上下拖曳，所有紅字條文瞬間隱形！' : '✎ Tip: Try the Red Sheet Filter to test your memory on red text!', 135, 1412);
 }
@@ -691,13 +729,15 @@ function finishDrawing() {
   }
 }
 
-tapeLayer.addEventListener('pointerup', finishDrawing);
-tapeLayer.addEventListener('pointercancel', () => {
+function cancelActiveDraw() {
   if (previewEl) previewEl.remove();
   previewEl = null;
   drawStart = null;
   isDrawing = false;
-});
+}
+
+tapeLayer.addEventListener('pointerup', finishDrawing);
+tapeLayer.addEventListener('pointercancel', cancelActiveDraw);
 
 // ==================== Draggable Red Sheet Logic ====================
 function updateRedSheetUI() {
@@ -708,6 +748,7 @@ function updateRedSheetUI() {
   redSheetPane.style.opacity = (state.redOpacity / 100).toFixed(2);
   redSheetHandle.classList.toggle('inside', state.redHeightPct > 93);
   redSheetHandle.setAttribute('aria-valuenow', String(pct));
+  redSheetHandle.setAttribute('aria-valuetext', pct + '%');
   el('redHeightSlider').value = String(pct);
   el('redHeightVal').textContent = pct + '%';
   el('redOpacitySlider').value = String(state.redOpacity);
@@ -760,6 +801,8 @@ redSheetPane.addEventListener('pointercancel', endRedDrag);
 
 // ==================== Mode, Preset & Source Sync ====================
 function applyMode() {
+  cancelActiveDraw();
+  isDraggingRed = false;
   const isTape = state.mode === 'tape';
   el('btnModeTape').classList.toggle('active', isTape);
   el('btnModeTape').setAttribute('aria-selected', String(isTape));
@@ -773,6 +816,7 @@ function applyMode() {
 }
 
 function applySubMode() {
+  cancelActiveDraw();
   const isStudy = state.subMode === 'study';
   el('btnSubStudy').classList.toggle('active', isStudy);
   el('btnSubEdit').classList.toggle('active', !isStudy);
@@ -889,12 +933,29 @@ async function handleShare() {
       if (err && err.name === 'AbortError') return;
     }
   }
-  try {
-    await navigator.clipboard.writeText(url);
-    showToast(d.shareCopied);
-  } catch {
-    window.prompt(d.sharePrompt, url);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast(d.shareCopied);
+      return;
+    } catch {}
   }
+  try {
+    const tmp = document.createElement('textarea');
+    tmp.value = url;
+    tmp.setAttribute('readonly', '');
+    tmp.style.position = 'fixed';
+    tmp.style.opacity = '0';
+    document.body.appendChild(tmp);
+    tmp.select();
+    const ok = document.execCommand('copy');
+    tmp.remove();
+    if (ok) {
+      showToast(d.shareCopied);
+      return;
+    }
+  } catch {}
+  window.prompt(d.sharePrompt, url);
 }
 
 // ==================== Custom Image Upload & Compression ====================
@@ -963,6 +1024,16 @@ el('btnModeRed').addEventListener('click', () => {
   state.mode = 'redsheet';
   writeStorage(KEYS.mode, state.mode);
   applyMode();
+});
+['btnModeTape', 'btnModeRed'].forEach((id, idx) => {
+  el(id).addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const nextId = idx === 0 ? 'btnModeRed' : 'btnModeTape';
+      el(nextId).focus();
+      el(nextId).click();
+    }
+  });
 });
 el('btnSubStudy').addEventListener('click', () => {
   state.subMode = 'study';
@@ -1134,6 +1205,12 @@ el('btnSound').addEventListener('click', () => {
 
 el('btnShare').addEventListener('click', handleShare);
 el('help').addEventListener('click', () => helpDialog.showModal());
+el('btnErrorReload').addEventListener('click', reloadSafe);
+el('btnErrorReset').addEventListener('click', () => {
+  resetAllSettings();
+  showToast(dict().toastSettingsReset);
+  reloadSafe();
+});
 
 languageSelect.addEventListener('change', () => {
   langChoice = matchLanguage(languageSelect.value);
@@ -1152,9 +1229,19 @@ window.addEventListener('languagechange', () => {
 });
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && state.activePopoverId && !helpDialog.open) {
-    state.activePopoverId = null;
-    renderTapes();
+  const tag = (e.target && e.target.tagName) || '';
+  const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(e.target && e.target.isContentEditable);
+  if (e.key === 'Escape') {
+    if (isDrawing) cancelActiveDraw();
+    if (state.activePopoverId && !helpDialog.open) {
+      state.activePopoverId = null;
+      renderTapes();
+    }
+    return;
+  }
+  if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === '?' && !helpDialog.open) {
+    e.preventDefault();
+    helpDialog.showModal();
   }
 });
 
@@ -1175,6 +1262,7 @@ if (savedCustomImg && savedCustomImg.startsWith('data:image/')) {
       updateSourceUI();
     }
   };
+  preImg.onerror = () => removeStorage(KEYS.customImg);
   preImg.src = savedCustomImg;
 }
 

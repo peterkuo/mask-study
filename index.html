@@ -8,6 +8,10 @@
   <meta name="apple-mobile-web-app-title" content="MaskStudy">
   <meta name="application-name" content="MaskStudy">
   <meta name="description" content="MaskStudy — Snap a study sheet and drill keywords offline with pastel masking tapes or a Japanese-style red memory filter sheet.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MaskStudy — Red Sheet &amp; Tape Quiz">
+  <meta property="og:description" content="Snap a study sheet and drill keywords offline with pastel masking tapes or a Japanese-style red memory filter sheet.">
+  <meta property="og:url" content="https://peterkuo.github.io/mask-study/">
   <title>MaskStudy</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
@@ -198,6 +202,14 @@
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="error-banner" id="errorBanner" role="alert" hidden>
+    <span class="error-banner-msg" data-text="errorBannerMsg">Something went wrong. Your saved notes are safe.</span>
+    <div class="error-banner-actions">
+      <button class="error-banner-btn" type="button" id="btnErrorReload" data-text="errorReload">Reload</button>
+      <button class="error-banner-btn subtle" type="button" id="btnErrorReset" data-text="errorReset">Reset settings</button>
+    </div>
+  </div>
 
   <dialog id="helpDialog" aria-labelledby="guide">
     <form method="dialog" class="dialog-head">

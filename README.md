@@ -4,7 +4,7 @@
 
 Snap a study sheet photo and drill keywords offline in seconds — using pastel masking tapes or a Japanese-style red memory filter sheet (*akashito*). No sign-up, no ads, no cloud uploads. Everything runs locally in your browser.
 
-> **Status:** `v001 · Beta` (working first public release; Traditional Chinese & English UI ready, additional locale polish planned after feedback).
+> **Status:** `v002 · Beta` (working public release with R2 spec upgrade, defensive error handling, design tokens, Open Graph, GitHub Actions CI, and `v001` archived; Traditional Chinese & English UI ready, additional locale polish planned after feedback).
 
 ## Features
 
@@ -43,7 +43,7 @@ UI strings are complete in **English** and **Traditional Chinese (Taiwan)**. The
 
 ## Version history
 
-Open **? → Version history** while online to inspect or download older releases once subsequent versions are published. `v001` is the first release (`history/index.json` starts empty).
+Open **? → Version history** while online to inspect or download older releases. `v001` is archived in `history/v001.html` (`history/index.json`).
 
 ## Development
 
@@ -53,6 +53,7 @@ Requires Node.js 22.15+ or 24+ and Git.
 node tools/icons.mjs
 node tools/prepare-preview.mjs
 node --test tools/verify.mjs
+node tools/smoke.mjs          # requires Playwright (also runs in GitHub Actions CI)
 node tools/preview.mjs
 ```
 
