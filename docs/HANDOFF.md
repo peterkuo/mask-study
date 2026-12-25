@@ -47,7 +47,8 @@ node tools/publish.mjs        # 需於乾淨 main 且遠端已確認
 - 統計端點：`https://taione.goatcounter.com/count?p=/mask-study/&t=mask-study`
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄狀態
-- 待完成發布與同步步驟後更新本節實際回條與時間。
+- **Local 測試清單**：已登記 `mask-study`（顯示名：`紅膜挖空`）並刷新 `webapp-kit/webApps.html`（`http://192.168.1.25:4417/mask-study/`，版號 `v001`）。
+- **GitHub Repo / Pages / 公開清單 `webApps`**：首次嘗試 `gh repo create peterkuo/mask-study` 遭遇 GitHub 次級速率限制（`You have created too many repositories, too quickly`），將於冷卻後重試建立公開儲存庫、推送 `main`、啟用 Pages 並同步公開目錄 `webApps`。
 
 ## 已測項目與結果、實機待測項目
 - `node --test tools/verify.mjs`：18/18 PASS（含 18 語系、單檔離線與 MIT 授權、GoatCounter 路徑隔離、Service Worker 雙快取、預覽放行清單、18 語系目錄名稱、歷史封存防護、安全區頂距）。
