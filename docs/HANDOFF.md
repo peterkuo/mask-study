@@ -48,7 +48,10 @@ node tools/publish.mjs        # 需於乾淨 main 且遠端已確認
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄狀態
 - **Local 測試清單**：已登記 `mask-study`（顯示名：`紅膜挖空`）並刷新 `webapp-kit/webApps.html`（`http://192.168.1.25:4417/mask-study/`，版號 `v001`）。
-- **GitHub Repo / Pages / 公開清單 `webApps`**：首次嘗試 `gh repo create peterkuo/mask-study` 遭遇 GitHub 次級速率限制（`You have created too many repositories, too quickly`），將於冷卻後重試建立公開儲存庫、推送 `main`、啟用 Pages 並同步公開目錄 `webApps`。
+- **GitHub Repo 與 Pages**：公開儲存庫 `https://github.com/peterkuo/mask-study`（`main` 分支，產品首發提交 `ae6cb7b`）；GitHub Pages 部署 `8833877663`（`pages/builds/latest`：`built`，31.3s），`https_enforced: true`。
+- **公開目錄 `webApps`**：已同步至 **`v119`**（提交 `21fe555`，第 54 款、`data-beta`、18 語系名稱與簡介、分類 `writingTools`、關鍵字搜尋、EN/繁中介紹頁與 SVG 卡片、`sitemap.xml`），`webApps` 36/36 測試全過，Pages 最新建置 **`built`**（28.7s）。
+- **主站 `sitemap-sync` 狀態**：`pending`（因本機 DNS 解析 `peterkuo.github.io` 逾時，無法於此環境直接抓取驗證，待網路恢復後可於乾淨 `webApps` `main` 重跑 `node tools/publish.mjs` 補驗證）。
+- **正式站直接抓取限制**：本環境目前直連 `peterkuo.github.io:443` 逾時（`/mask-study/` 與 `/webApps/` 皆同，`nslookup` 解析為 `202.39.62.156`），故線上驗證以 GitHub API Pages 建置與部署成功回條為準，待外部或手機網路直接開啟核對畫面與 GoatCounter `/mask-study/` 請求。
 
 ## 已測項目與結果、實機待測項目
 - `node --test tools/verify.mjs`：18/18 PASS（含 18 語系、單檔離線與 MIT 授權、GoatCounter 路徑隔離、Service Worker 雙快取、預覽放行清單、18 語系目錄名稱、歷史封存防護、安全區頂距）。
