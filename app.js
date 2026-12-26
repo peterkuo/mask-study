@@ -12,6 +12,7 @@ const KEYS = {
   preset: STORAGE_PREFIX + 'preset',
   redHeight: STORAGE_PREFIX + 'redHeight',
   redOpacity: STORAGE_PREFIX + 'redOpacity',
+  paperBoost: STORAGE_PREFIX + 'paperBoost',
   tapesBio: STORAGE_PREFIX + 'tapes.bio',
   tapesLaw: STORAGE_PREFIX + 'tapes.law',
   tapesCustom: STORAGE_PREFIX + 'tapes.custom',
@@ -129,7 +130,13 @@ const savedColor = readStorage(KEYS.tapeColor);
 const savedSound = readStorage(KEYS.sound);
 const savedRedHeight = Number(readStorage(KEYS.redHeight));
 const savedRedOpacity = Number(readStorage(KEYS.redOpacity));
+const savedPaperBoost = readStorage(KEYS.paperBoost);
 const savedPreset = readStorage(KEYS.preset);
+
+const ICON_SOUND_ON = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const ICON_SOUND_OFF = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>';
+const ICON_BADGE_ACTIVE = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg>';
+const ICON_BADGE_MASTERED = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>';
 
 const state = {
   mode: savedMode === 'redsheet' ? 'redsheet' : 'tape',
@@ -139,12 +146,15 @@ const state = {
   customDataUrl: null,
   tapeColor: VALID_COLORS.includes(savedColor) ? savedColor : '#FACC15',
   soundOn: savedSound !== '0',
+  paperBoost: savedPaperBoost === '1',
   tapes: [],
   undoStack: [],
   activePopoverId: null,
   redHeightPct: Number.isFinite(savedRedHeight) && savedRedHeight >= 6 && savedRedHeight <= 100 ? savedRedHeight : 62,
   redOpacity: Number.isFinite(savedRedOpacity) && savedRedOpacity >= 40 && savedRedOpacity <= 100 ? savedRedOpacity : 100
 };
+
+let lastRemovedCustom = null;
 
 let isDrawing = false;
 let isDraggingRed = false;
@@ -205,11 +215,39 @@ function playTone(type) {
 }
 
 let toastTimer = null;
-function showToast(msg) {
-  toastEl.textContent = msg;
+function hideToast() {
+  toastEl.classList.remove('show', 'has-action');
+  try {
+    if (toastEl.matches(':popover-open')) toastEl.hidePopover();
+  } catch {}
+}
+
+function showToast(msg, onUndo) {
+  toastEl.textContent = '';
+  const span = document.createElement('span');
+  span.textContent = msg;
+  toastEl.appendChild(span);
+  if (typeof onUndo === 'function') {
+    toastEl.classList.add('has-action');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-undo';
+    btn.textContent = dict().undoAction;
+    btn.addEventListener('click', () => {
+      clearTimeout(toastTimer);
+      hideToast();
+      onUndo();
+    });
+    toastEl.appendChild(btn);
+  } else {
+    toastEl.classList.remove('has-action');
+  }
+  try {
+    if (!toastEl.matches(':popover-open')) toastEl.showPopover();
+  } catch {}
   toastEl.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+  toastTimer = setTimeout(hideToast, typeof onUndo === 'function' ? 4500 : 1800);
 }
 
 let errorShown = false;
@@ -477,6 +515,8 @@ function renderCanvas() {
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  } else if (state.preset === 'custom') {
+    return;
   } else if (state.preset === 'law') {
     drawLawNote();
   } else {
@@ -526,8 +566,12 @@ function renderTapes() {
       const delBtn = document.createElement('button');
       delBtn.className = 'tape-del';
       delBtn.type = 'button';
-      delBtn.textContent = '×';
       delBtn.setAttribute('aria-label', d.deleteTape);
+      const delDot = document.createElement('span');
+      delDot.className = 'tape-del-dot';
+      delDot.setAttribute('aria-hidden', 'true');
+      delDot.textContent = '×';
+      delBtn.appendChild(delDot);
       delBtn.addEventListener('pointerdown', e => e.stopPropagation());
       delBtn.addEventListener('click', e => {
         e.stopPropagation();
@@ -650,7 +694,10 @@ function updateStats() {
   el('statLeft').textContent = String(left);
   el('statKnown').textContent = String(known);
   el('statAgain').textContent = String(again);
-  el('badgeMastery').textContent = total > 0 && known === total ? '🏆' : '🔥';
+  const allMastered = total > 0 && known === total;
+  const badgeEl = el('badgeMastery');
+  badgeEl.innerHTML = allMastered ? ICON_BADGE_MASTERED : ICON_BADGE_ACTIVE;
+  badgeEl.classList.toggle('mastered', allMastered);
 }
 
 // ==================== Drag-to-Draw New Tape (Edit Mode) ====================
@@ -800,6 +847,13 @@ redSheetPane.addEventListener('pointerup', endRedDrag);
 redSheetPane.addEventListener('pointercancel', endRedDrag);
 
 // ==================== Mode, Preset & Source Sync ====================
+function applyPaperBoost() {
+  const active = state.mode === 'redsheet' && state.paperBoost;
+  canvas.classList.toggle('paper-boost', active);
+  const btn = el('btnPaperBoost');
+  if (btn) btn.setAttribute('aria-checked', String(state.paperBoost));
+}
+
 function applyMode() {
   cancelActiveDraw();
   isDraggingRed = false;
@@ -812,6 +866,7 @@ function applyMode() {
   el('redPanel').hidden = isTape;
   tapeLayer.classList.toggle('hidden', !isTape);
   redSheetLayer.classList.toggle('hidden', isTape);
+  applyPaperBoost();
   updateHintText();
 }
 
@@ -821,6 +876,7 @@ function applySubMode() {
   el('btnSubStudy').classList.toggle('active', isStudy);
   el('btnSubEdit').classList.toggle('active', !isStudy);
   el('swatchRow').hidden = isStudy;
+  el('progressCard').hidden = !isStudy;
   state.activePopoverId = null;
   renderTapes();
   updateHintText();
@@ -834,6 +890,11 @@ function updateSourceUI() {
   el('presetCustom').classList.toggle('active', state.preset === 'custom');
   el('btnRotate').hidden = !(hasCustom && state.preset === 'custom');
   el('btnRemoveCustom').hidden = !(hasCustom && state.preset === 'custom');
+  const d = dict();
+  const resetLabel = el('resetTapesLabel');
+  if (resetLabel) {
+    resetLabel.textContent = state.preset === 'custom' ? d.clearCustomTapes : d.resetTapesDefault;
+  }
 }
 
 function updateHintText() {
@@ -899,13 +960,12 @@ function applyLang() {
     if (d[key]) node.textContent = d[key];
   });
 
-  el('tapeTip').innerHTML = d.tapeTip;
-  el('redTip').innerHTML = d.redTip;
   el('helpTape').innerHTML = d.helpTape;
   el('helpRed').innerHTML = d.helpRed;
   el('helpPhoto').innerHTML = d.helpPhoto;
   el('helpPrivacy').innerHTML = d.helpPrivacy;
 
+  updateSourceUI();
   updateHintText();
   renderCanvas();
   renderTapes();
@@ -982,7 +1042,7 @@ function saveCompressedCustomImage(img) {
   }
 }
 
-function loadCustomImageFromUrl(dataUrl, clearTapes, notify) {
+function loadCustomImageFromUrl(dataUrl, clearTapes, notify, saveImg = clearTapes) {
   const img = new Image();
   img.onload = () => {
     state.customImg = img;
@@ -990,6 +1050,8 @@ function loadCustomImageFromUrl(dataUrl, clearTapes, notify) {
     if (clearTapes) {
       state.tapes = [];
       saveTapesFor('custom', []);
+    }
+    if (saveImg) {
       saveCompressedCustomImage(img);
     }
     state.preset = 'custom';
@@ -1057,8 +1119,8 @@ document.querySelectorAll('.swatch').forEach(sw => {
   });
 });
 
-el('btnUndoTape').addEventListener('click', () => {
-  if (!state.undoStack.length) return;
+function undoLastTapeChange() {
+  if (!state.undoStack.length) return false;
   state.tapes = state.undoStack.pop();
   state.activePopoverId = null;
   saveTapesFor(state.preset, state.tapes);
@@ -1066,6 +1128,11 @@ el('btnUndoTape').addEventListener('click', () => {
   renderTapes();
   updateStats();
   showToast(dict().toastUndone);
+  return true;
+}
+
+el('btnUndoTape').addEventListener('click', () => {
+  undoLastTapeChange();
 });
 
 el('btnResetTapes').addEventListener('click', () => {
@@ -1075,7 +1142,7 @@ el('btnResetTapes').addEventListener('click', () => {
   saveTapesFor(state.preset, state.tapes);
   renderTapes();
   updateStats();
-  showToast(dict().toastResetTapes);
+  showToast(dict().toastResetTapes, undoLastTapeChange);
 });
 
 el('btnCoverAll').addEventListener('click', () => {
@@ -1139,6 +1206,12 @@ el('btnRedPeek').addEventListener('click', () => {
   writeStorage(KEYS.redHeight, '6');
 });
 
+el('btnPaperBoost').addEventListener('click', () => {
+  state.paperBoost = !state.paperBoost;
+  writeStorage(KEYS.paperBoost, state.paperBoost ? '1' : '0');
+  applyPaperBoost();
+});
+
 el('presetBio').addEventListener('click', () => loadPreset('bio'));
 el('presetLaw').addEventListener('click', () => loadPreset('law'));
 el('presetCustom').addEventListener('click', () => {
@@ -1182,22 +1255,55 @@ el('btnRotate').addEventListener('click', () => {
   tctx.rotate(Math.PI / 2);
   tctx.drawImage(img, -img.width / 2, -img.height / 2);
   const rotatedUrl = tmp.toDataURL('image/jpeg', 0.85);
-  loadCustomImageFromUrl(rotatedUrl, true, false);
+  const rotatedTapes = state.tapes.map(t => {
+    const nx = Math.max(0, Math.min(100, Math.round((100 - (t.y + t.h)) * 10) / 10));
+    const ny = Math.max(0, Math.min(100, Math.round(t.x * 10) / 10));
+    const nw = Math.max(2, Math.min(100 - nx, Math.round(t.h * 10) / 10));
+    const nh = Math.max(1.5, Math.min(100 - ny, Math.round(t.w * 10) / 10));
+    return { ...t, x: nx, y: ny, w: nw, h: nh };
+  });
+  saveTapesFor('custom', rotatedTapes);
+  loadCustomImageFromUrl(rotatedUrl, false, false, true);
   showToast(dict().toastRotated);
 });
 
 el('btnRemoveCustom').addEventListener('click', () => {
+  if (!state.customImg) return;
+  lastRemovedCustom = {
+    img: state.customImg,
+    dataUrl: state.customDataUrl,
+    tapes: cloneTapes(state.tapes)
+  };
   state.customImg = null;
   state.customDataUrl = null;
   removeStorage(KEYS.customImg);
   removeStorage(KEYS.tapesCustom);
   loadPreset('bio');
-  showToast(dict().toastRemovedPhoto);
+  showToast(dict().toastRemovedPhoto, () => {
+    if (!lastRemovedCustom) return;
+    const snap = lastRemovedCustom;
+    lastRemovedCustom = null;
+    state.customImg = snap.img;
+    state.customDataUrl = snap.dataUrl;
+    saveCompressedCustomImage(snap.img);
+    saveTapesFor('custom', snap.tapes);
+    state.preset = 'custom';
+    writeStorage(KEYS.preset, 'custom');
+    state.undoStack = [];
+    state.activePopoverId = null;
+    state.tapes = cloneTapes(snap.tapes);
+    updateSourceUI();
+    syncUndoBtn();
+    renderCanvas();
+    renderTapes();
+    updateStats();
+    showToast(dict().toastRestoredPhoto);
+  });
 });
 
 el('btnSound').addEventListener('click', () => {
   state.soundOn = !state.soundOn;
-  el('btnSound').textContent = state.soundOn ? '🔊' : '🔇';
+  el('btnSound').innerHTML = state.soundOn ? ICON_SOUND_ON : ICON_SOUND_OFF;
   el('btnSound').setAttribute('aria-pressed', String(state.soundOn));
   writeStorage(KEYS.sound, state.soundOn ? '1' : '0');
   applyLang();
@@ -1242,15 +1348,24 @@ document.addEventListener('keydown', e => {
   if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === '?' && !helpDialog.open) {
     e.preventDefault();
     helpDialog.showModal();
+    return;
+  }
+  if (!typing && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z' && !helpDialog.open) {
+    if (state.mode === 'tape' && state.undoStack.length > 0) {
+      e.preventDefault();
+      undoLastTapeChange();
+    }
   }
 });
 
 // ==================== Initialize ====================
 el('version').textContent = RELEASE;
-el('btnSound').textContent = state.soundOn ? '🔊' : '🔇';
+el('btnSound').innerHTML = state.soundOn ? ICON_SOUND_ON : ICON_SOUND_OFF;
 el('btnSound').setAttribute('aria-pressed', String(state.soundOn));
 
 const savedCustomImg = readStorage(KEYS.customImg);
+const willLoadCustom = savedPreset === 'custom' && savedCustomImg && savedCustomImg.startsWith('data:image/');
+
 if (savedCustomImg && savedCustomImg.startsWith('data:image/')) {
   const preImg = new Image();
   preImg.onload = () => {
@@ -1262,11 +1377,23 @@ if (savedCustomImg && savedCustomImg.startsWith('data:image/')) {
       updateSourceUI();
     }
   };
-  preImg.onerror = () => removeStorage(KEYS.customImg);
+  preImg.onerror = () => {
+    removeStorage(KEYS.customImg);
+    if (willLoadCustom) loadPreset('bio', false);
+  };
   preImg.src = savedCustomImg;
 }
 
-loadPreset(state.preset, false);
+if (!willLoadCustom) {
+  loadPreset(state.preset, false);
+} else {
+  state.preset = 'custom';
+  state.tapes = loadTapesFor('custom');
+  updateSourceUI();
+  syncUndoBtn();
+  renderTapes();
+  updateStats();
+}
 applyMode();
 applySubMode();
 updateRedSheetUI();

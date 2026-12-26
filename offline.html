@@ -221,10 +221,27 @@ body {
   touch-action: manipulation;
 }
 
+.ui-icon {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.ui-icon.lg {
+  width: 20px;
+  height: 20px;
+}
+
 .icon-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  padding: 6px;
 }
 
 .icon-pill:hover,
@@ -355,7 +372,7 @@ body {
 .stage-wrap {
   position: relative;
   width: 100%;
-  touch-action: none;
+  touch-action: pan-y;
   background: #FFFFFF;
   user-select: none;
   -webkit-user-select: none;
@@ -365,6 +382,11 @@ body {
   display: block;
   width: 100%;
   height: auto;
+  transition: filter 0.18s ease;
+}
+
+#noteCanvas.paper-boost {
+  filter: contrast(1.45) brightness(1.16) saturate(1.2);
 }
 
 /* Tape Masking Layer */
@@ -376,6 +398,11 @@ body {
 
 .tape-layer.edit-mode {
   cursor: crosshair;
+  touch-action: none;
+}
+
+.tape-layer.edit-mode .tape-item {
+  touch-action: none;
 }
 
 .tape-layer.hidden {
@@ -398,7 +425,7 @@ body {
     transparent 6px,
     transparent 12px
   );
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 .tape-item::before,
@@ -474,11 +501,23 @@ body {
 
 .tape-del {
   position: absolute;
-  top: -10px;
-  right: -10px;
+  top: -20px;
+  right: -20px;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  padding: 0;
+  border: none;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 5;
+  touch-action: manipulation;
+}
+
+.tape-del-dot {
   width: 24px;
   height: 24px;
-  padding: 0;
   border-radius: 50%;
   border: 2px solid #fff;
   background: var(--ink);
@@ -488,12 +527,15 @@ body {
   line-height: 1;
   display: grid;
   place-items: center;
-  cursor: pointer;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-  z-index: 5;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+  pointer-events: none;
 }
 
-.tape-del:hover { background: var(--red-accent); transform: scale(1.08); }
+.tape-del:hover .tape-del-dot {
+  background: var(--red-accent);
+  transform: scale(1.08);
+}
 
 /* Grade Popover */
 .grade-popover {
@@ -633,6 +675,24 @@ body {
   min-width: 0;
 }
 
+@media (min-width: 901px) {
+  .panel {
+    position: sticky;
+    top: 82px;
+  }
+}
+
+.mastery-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-muted);
+}
+
+.mastery-badge.mastered {
+  color: var(--green-ok);
+}
+
 .panel-group {
   display: flex;
   flex-direction: column;
@@ -751,6 +811,10 @@ body {
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   transition: background-color 0.15s ease, transform 0.12s ease;
   touch-action: manipulation;
 }
@@ -906,9 +970,93 @@ input[type="range"] {
   font-size: 0.92em;
 }
 
-/* Toast */
+/* Paper Boost Toggle Switch */
+.toggle-row {
+  width: 100%;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  min-height: var(--tap-min);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+  touch-action: manipulation;
+}
+
+.toggle-row:hover {
+  border-color: #C7C3BA;
+}
+
+.toggle-row[aria-checked="true"] {
+  background: #FEF2F2;
+  border-color: #FCA5A5;
+}
+
+.toggle-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.toggle-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.toggle-sub {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+.toggle-pill {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background: #D6D3CD;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease;
+}
+
+.toggle-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  transition: transform 0.18s ease;
+}
+
+.toggle-row[aria-checked="true"] .toggle-pill {
+  background: var(--red-deep);
+}
+
+.toggle-row[aria-checked="true"] .toggle-knob {
+  transform: translateX(18px);
+}
+
+/* Toast (Top Layer via popover="manual") */
 .toast {
   position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
   left: 50%;
   bottom: max(22px, calc(env(safe-area-inset-bottom, 0px) + 14px));
   transform: translateX(-50%) translateY(18px);
@@ -916,10 +1064,14 @@ input[type="range"] {
   text-align: center;
   background: rgba(28, 25, 23, 0.94);
   color: #FFFFFF;
-  padding: 9px 18px;
+  padding: 9px 16px;
   border-radius: var(--radius-pill);
   font-size: 13px;
   font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.22s ease, transform 0.22s ease;
@@ -927,9 +1079,34 @@ input[type="range"] {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
 }
 
-.toast.show {
+.toast.show,
+.toast:popover-open {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+.toast.has-action {
+  pointer-events: auto;
+  padding-inline: 16px 10px;
+}
+
+.toast-undo {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  border-radius: var(--radius-pill);
+  padding: 4px 12px;
+  min-height: 30px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.toast-undo:hover {
+  background: rgba(255, 255, 255, 0.26);
 }
 
 /* Help Dialog */
@@ -1130,39 +1307,78 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
 
 /* Responsive Mobile (<= 900px, tested at 390x844) */
 @media (max-width: 900px) {
+  .topbar {
+    padding-bottom: 8px;
+  }
+
   .workspace {
     grid-template-columns: 1fr;
-    padding: 12px max(12px, env(safe-area-inset-right, 0px)) 28px max(12px, env(safe-area-inset-left, 0px));
-    gap: 14px;
+    padding: 10px max(12px, env(safe-area-inset-right, 0px)) 28px max(12px, env(safe-area-inset-left, 0px));
+    gap: 12px;
   }
 
   .topbar-inner {
-    gap: 8px;
+    gap: 6px 8px;
   }
 
   .top-left {
-    flex: 1 1 auto;
-    gap: 6px 8px;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .brand {
+    font-size: 15px;
+    gap: 6px;
+  }
+
+  .brand-mark {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+  }
+
+  .brand-mark::after {
+    width: 9px;
+    height: 9px;
+  }
+
+  .release {
+    font-size: 11px;
+  }
+
+  .release .credit {
+    display: none;
   }
 
   .top-right {
     order: 2;
-    width: 100%;
+    flex-shrink: 0;
     justify-content: flex-end;
-    gap: 6px;
+    gap: 4px;
+  }
+
+  #language {
+    min-width: 78px;
+    max-width: 96px;
+    padding-inline: 6px;
+    font-size: 12px;
   }
 
   .mode-switch {
     order: 3;
     width: 100%;
     justify-content: center;
+    padding: 3px;
   }
 
   .mode-btn {
     flex: 1;
     min-height: var(--tap-min);
     justify-content: center;
-    padding: 8px 10px;
+    padding: 6px 10px;
   }
 
   .hint-badge { display: none; }
@@ -1191,16 +1407,20 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
 
       <div class="mode-switch" role="tablist" aria-label="Study mode">
         <button class="mode-btn active" type="button" data-mode="tape" id="btnModeTape" role="tab" aria-selected="true">
-          <span aria-hidden="true">🟨</span> <span data-text="modeTape">Tape Quiz</span>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M8 7v10M16 7v10"/></svg>
+          <span data-text="modeTape">Tape Quiz</span>
         </button>
         <button class="mode-btn" type="button" data-mode="redsheet" id="btnModeRed" role="tab" aria-selected="false">
-          <span aria-hidden="true">🟥</span> <span data-text="modeRed">Red Sheet Filter</span>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M4 16h16M9 20h6"/></svg>
+          <span data-text="modeRed">Red Sheet Filter</span>
         </button>
       </div>
 
       <div class="top-right">
-        <button class="icon-pill" type="button" id="btnSound" aria-label="Sound" aria-pressed="true">🔊</button>
-        <button class="icon-pill" type="button" id="btnShare" aria-label="Share" data-text-title="share">↗</button>
+        <button class="icon-pill" type="button" id="btnSound" aria-label="Sound" aria-pressed="true"></button>
+        <button class="icon-pill" type="button" id="btnShare" aria-label="Share" data-text-title="share">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>
+        </button>
         <select id="language" aria-label="Language"></select>
         <button class="icon-pill help-btn" type="button" id="help" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
@@ -1212,20 +1432,28 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
       <div class="source-bar">
         <div class="source-pills">
           <button class="source-chip active" type="button" data-preset="bio" id="presetBio">
-            <span aria-hidden="true">🧬</span> <span data-text="presetBio">Cell Biology Notes</span>
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="8" ry="5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2"/></svg>
+            <span data-text="presetBio">Cell Biology Notes</span>
           </button>
           <button class="source-chip" type="button" data-preset="law" id="presetLaw">
-            <span aria-hidden="true">⚖️</span> <span data-text="presetLaw">Civil Law Notes</span>
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 8h14M6 20h12"/><path d="M5 8l-2 6h4l-2-6zM19 8l-2 6h4l-2-6z"/></svg>
+            <span data-text="presetLaw">Civil Law Notes</span>
           </button>
           <button class="source-chip" type="button" data-preset="custom" id="presetCustom" hidden>
-            <span aria-hidden="true">🖼️</span> <span data-text="customSheet">My Photo</span>
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-6 6-2-2-5 4"/></svg>
+            <span data-text="customSheet">My Photo</span>
           </button>
           <label class="source-chip upload-chip" for="fileUpload" tabindex="0" role="button" id="uploadLabel">
-            <span aria-hidden="true">📷</span> <span data-text="uploadBtn">Upload Photo</span>
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8z"/><circle cx="12" cy="13" r="3.2"/></svg>
+            <span data-text="uploadBtn">Upload Photo</span>
           </label>
           <input type="file" id="fileUpload" accept="image/*" hidden>
-          <button class="source-chip util-chip" type="button" id="btnRotate" hidden aria-label="Rotate 90 degrees">↻</button>
-          <button class="source-chip util-chip" type="button" id="btnRemoveCustom" hidden aria-label="Remove uploaded photo">✕</button>
+          <button class="source-chip util-chip" type="button" id="btnRotate" hidden aria-label="Rotate 90 degrees">
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6L20 8.5"/><path d="M20 4v4.5h-4.5"/></svg>
+          </button>
+          <button class="source-chip util-chip" type="button" id="btnRemoveCustom" hidden aria-label="Remove uploaded photo">
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
         </div>
         <div class="hint-badge" id="stageHint"></div>
       </div>
@@ -1240,7 +1468,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
             <div class="red-sheet-pane" id="redSheetPane"></div>
             <div class="red-sheet-gloss" id="redSheetGloss">
               <div class="red-sheet-handle" id="redSheetHandle" role="slider" tabindex="0" aria-valuemin="6" aria-valuemax="100" aria-valuenow="62" aria-label="Red sheet height">
-                <span aria-hidden="true">⇅</span>
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg>
                 <span data-text="dragRed">Drag Red Sheet Up / Down</span>
               </div>
             </div>
@@ -1255,11 +1483,11 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
           <h2 class="card-title"><span data-text="tapeActionTitle">Tape Mode</span></h2>
           <div class="submode-grid">
             <button class="submode-btn active" type="button" id="btnSubStudy">
-              <span class="emoji" aria-hidden="true">🎯</span>
+              <svg class="ui-icon lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M9 12.2l2 2 4.2-4.4"/></svg>
               <span data-text="subStudy">Quiz Mode</span>
             </button>
             <button class="submode-btn" type="button" id="btnSubEdit">
-              <span class="emoji" aria-hidden="true">✏️</span>
+              <svg class="ui-icon lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5l4 4L8 20H4v-4L15.5 4.5z"/><path d="M13 7l4 4"/></svg>
               <span data-text="subEdit">Draw Tape</span>
             </button>
           </div>
@@ -1275,16 +1503,22 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
               </div>
             </div>
             <div class="mini-actions">
-              <button class="mini-btn" type="button" id="btnUndoTape" disabled>↶ <span data-text="undoTape">Undo</span></button>
-              <button class="mini-btn" type="button" id="btnResetTapes">↺ <span data-text="resetTapes">Reset</span></button>
+              <button class="mini-btn" type="button" id="btnUndoTape" disabled>
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+                <span data-text="undoTape">Undo</span>
+              </button>
+              <button class="mini-btn" type="button" id="btnResetTapes">
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg>
+                <span id="resetTapesLabel" data-text="resetTapesDefault">Reset to Default</span>
+              </button>
             </div>
           </div>
         </div>
 
-        <div class="card">
+        <div class="card" id="progressCard">
           <h2 class="card-title">
             <span data-text="progressTitle">Study Progress</span>
-            <span id="badgeMastery" aria-hidden="true">🔥</span>
+            <span id="badgeMastery" class="mastery-badge" aria-hidden="true"></span>
           </h2>
           <div class="progress-header">
             <span class="progress-pct" id="progressPct">0%</span>
@@ -1309,20 +1543,26 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
           </div>
 
           <div class="btn-stack">
-            <button class="action-btn primary" type="button" id="btnCoverAll"><span aria-hidden="true">🔄</span> <span data-text="coverAll">Re-cover All Tapes</span></button>
-            <button class="action-btn" type="button" id="btnRetryMissed"><span aria-hidden="true">🎯</span> <span data-text="retryMissed">Retry "Review" Only</span></button>
-            <button class="action-btn" type="button" id="btnRevealAll"><span aria-hidden="true">👁️</span> <span data-text="revealAll">Reveal All Answers</span></button>
+            <button class="action-btn primary" type="button" id="btnCoverAll">
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.4 6.4L3 16M3 12a9 9 0 0 1 15.4-6.4L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg>
+              <span data-text="coverAll">Re-cover All Tapes</span>
+            </button>
+            <button class="action-btn" type="button" id="btnRetryMissed">
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+              <span data-text="retryMissed">Retry "Review" Only</span>
+            </button>
+            <button class="action-btn" type="button" id="btnRevealAll">
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.8"/></svg>
+              <span data-text="revealAll">Reveal All Answers</span>
+            </button>
           </div>
         </div>
-
-        <div class="tip-box" id="tapeTip"></div>
       </div>
 
       <div id="redPanel" class="panel-group" hidden>
         <div class="card">
           <h2 class="card-title">
             <span data-text="redControlTitle">Red Sheet Controls</span>
-            <span aria-hidden="true">🇯🇵</span>
           </h2>
 
           <div class="slider-group">
@@ -1341,19 +1581,34 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
             <input type="range" id="redOpacitySlider" min="40" max="100" value="100">
           </div>
 
+          <button class="toggle-row" type="button" id="btnPaperBoost" role="switch" aria-checked="false">
+            <span class="toggle-copy">
+              <span class="toggle-title" data-text="paperBoost">Brighten Paper (Photo)</span>
+              <span class="toggle-sub" data-text="paperBoostDesc">Boosts contrast so warm photos vanish under red sheet</span>
+            </span>
+            <span class="toggle-pill" aria-hidden="true"><span class="toggle-knob"></span></span>
+          </button>
+
           <div class="btn-stack">
-            <button class="action-btn accent-red" type="button" id="btnRedFull"><span aria-hidden="true">🟥</span> <span data-text="redFull">Full Page Cover</span></button>
-            <button class="action-btn" type="button" id="btnRedHalf"><span aria-hidden="true">📑</span> <span data-text="redHalf">Half Sheet Slider</span></button>
-            <button class="action-btn" type="button" id="btnRedPeek"><span aria-hidden="true">👀</span> <span data-text="redPeek">Lift Sheet to Peek</span></button>
+            <button class="action-btn accent-red" type="button" id="btnRedFull">
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+              <span data-text="redFull">Full Page Cover</span>
+            </button>
+            <button class="action-btn" type="button" id="btnRedHalf">
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16"/></svg>
+              <span data-text="redHalf">Half Sheet Slider</span>
+            </button>
+            <button class="action-btn" type="button" id="btnRedPeek">
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M7 10l5-5 5 5"/><path d="M5 19h14"/></svg>
+              <span data-text="redPeek">Lift Sheet to Peek</span>
+            </button>
           </div>
         </div>
-
-        <div class="tip-box" id="redTip"></div>
       </div>
     </aside>
   </main>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" popover="manual" role="status" aria-live="polite"></div>
 
   <div class="error-banner" id="errorBanner" role="alert" hidden>
     <span class="error-banner-msg" data-text="errorBannerMsg">Something went wrong. Your saved notes are safe.</span>
@@ -1407,7 +1662,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -1979,6 +2234,8 @@ const appEn = {
   tapeColor: 'Tape Color',
   undoTape: 'Undo',
   resetTapes: 'Reset',
+  resetTapesDefault: 'Reset to Default',
+  clearCustomTapes: 'Clear Tapes',
   progressTitle: 'Study Progress',
   statLeft: 'Remaining',
   statKnown: 'Mastered',
@@ -1989,36 +2246,40 @@ const appEn = {
   redControlTitle: 'Red Sheet Controls',
   redPosition: 'Sheet Height',
   redDensity: 'Filter Strength',
+  paperBoost: 'Brighten Paper (Photo)',
+  paperBoostDesc: 'Boosts contrast so warm photos vanish under red sheet',
   redFull: 'Full Page Cover',
   redHalf: 'Half Sheet Slider',
   redPeek: 'Lift Sheet to Peek',
-  hintStudy: '👆 Tap any masking tape to reveal & grade yourself',
-  hintEdit: '✏️ Drag anywhere on the notes to place a new tape',
-  hintRed: '🟥 Drag the red sheet up & down to hide red-ink keywords!',
-  tapeTip: '💡 <b>Exam Hack:</b> Tap a tape to peel it open and mark "Got it" or "Again". Switch to "Draw Tape" to mask any keyword on your own photo!',
-  redTip: '✨ <b>Optical Filter:</b> Uses CSS <code>mix-blend-mode: multiply</code> like a real Japanese Akashito sheet—red-ink notes vanish instantly under the red filter!',
-  btnKnown: '✅ Got it',
-  btnAgain: '❌ Again',
+  hintStudy: 'Tap any masking tape to reveal & grade yourself',
+  hintEdit: 'Drag anywhere on the notes to place a new tape',
+  hintRed: 'Drag the red sheet up & down to hide red-ink keywords',
+  tapeTip: '<b>Exam Hack:</b> Tap a tape to peel it open and mark "Got it" or "Again". Switch to "Draw Tape" to mask any keyword on your own photo.',
+  redTip: '<b>Optical Filter:</b> Uses CSS <code>mix-blend-mode: multiply</code> like a real Japanese Akashito sheet—red-ink notes vanish instantly under the red filter.',
+  btnKnown: '✓ Got it',
+  btnAgain: '↺ Again',
   deleteTape: 'Delete tape',
+  undoAction: 'Undo',
   toastCovered: 'All tapes re-covered! Ready for next round.',
   toastNoMissed: 'Awesome! No items marked for review.',
   toastRetryMissed: 'Covered {n} item(s) marked "Again"!',
   toastUploaded: 'Photo loaded! Try the Red Sheet or draw masking tapes.',
   toastInvalidImage: 'Could not read that image. Please choose a valid photo file.',
-  toastRotated: 'Rotated photo 90°. Existing tapes were cleared for realignment.',
+  toastRotated: 'Rotated photo 90° and aligned existing tapes.',
   toastAdded: 'New tape added! Switch to Quiz Mode to test yourself.',
   toastUndone: 'Undid last tape change.',
   toastResetTapes: 'Reset tapes for this sheet.',
-  toastMastered: '🎉 100% Mastered! You nailed this sheet!',
+  toastMastered: '100% Mastered! You nailed this sheet!',
   toastRemovedPhoto: 'Removed uploaded photo.',
+  toastRestoredPhoto: 'Restored photo and tapes.',
   toastSettingsReset: 'Settings reset to defaults.',
   errorBannerMsg: 'Something went wrong. Your saved notes are safe.',
   errorReload: 'Reload',
   errorReset: 'Reset settings',
   tapToReveal: 'Tap',
   helpTape: '<b>Tape Quiz:</b> Tap any pastel tape to reveal the answer underneath, then mark <b>Got it</b> or <b>Again</b>. Switch to <b>Draw Tape</b> to drag new tapes onto any spot; use <b>Retry "Review" Only</b> to drill weak spots.',
-  helpRed: '<b>Red Sheet Filter:</b> Drag the handle or move the sliders to slide the crimson multiply sheet over red-ink notes. Adjust <b>Filter Strength</b> to match photo lighting.',
-  helpPhoto: '<b>Your own notes:</b> Tap <b>Upload Photo</b> to load a picture from your camera or album. Rotate sideways photos with <b>↻</b>. Your drawn tapes and quiz progress save automatically in this browser.',
+  helpRed: '<b>Red Sheet Filter:</b> Drag the handle or move the sliders to slide the crimson multiply sheet over red-ink notes. Turn on <b>Brighten Paper</b> for warm indoor photos and adjust <b>Filter Strength</b> as needed.',
+  helpPhoto: '<b>Your own notes:</b> Tap <b>Upload Photo</b> to load a picture from your camera or album. Rotate sideways photos 90° while keeping your tapes aligned. Your drawn tapes and quiz progress save automatically in this browser.',
   helpPrivacy: '<b>Local & private:</b> Uploaded photos are processed solely inside your browser and are <b>never uploaded</b> to any server.',
   moreApps: 'Explore more apps by TaiOne ↗',
   moreAppsAria: 'Explore more apps by TaiOne (opens in a new tab)',
@@ -2051,6 +2312,8 @@ const appZhTW = {
   tapeColor: '膠帶配色',
   undoTape: '復原',
   resetTapes: '重設膠帶',
+  resetTapesDefault: '恢復預設 4 條',
+  clearCustomTapes: '清空全部膠帶',
   progressTitle: '本日背誦進度',
   statLeft: '待測驗',
   statKnown: '已記住',
@@ -2061,36 +2324,40 @@ const appZhTW = {
   redControlTitle: '實體紅膜控制台',
   redPosition: '紅膜覆蓋高度',
   redDensity: '濾鏡濃度',
+  paperBoost: '白紙增豔（實拍去黃）',
+  paperBoostDesc: '提高對比與亮度，讓黃光實拍紅字也能隱形',
   redFull: '全頁覆蓋（盲背模式）',
   redHalf: '半頁滑片（逐行對答案）',
   redPeek: '一鍵掀開紅膜',
-  hintStudy: '👆 點擊膠帶翻開對答案，再標記是否記住',
-  hintEdit: '✏️ 直接在講義上拖曳框出新的挖空膠帶',
-  hintRed: '🟥 上下拖曳紅膜滑片，紅筆重點字瞬間隱形！',
-  tapeTip: '💡 <b>考前神技：</b>點一下膠帶即可翻開看紅字，標記「✅ 背起來了」或「❌ 再考一次」；切換至「✏️ 拖曳貼膠帶」可在講義任意處框出新挖空！',
-  redTip: '✨ <b>光學隱形原理：</b>採用 CSS <code>mix-blend-mode: multiply</code> 模擬日本文具暗記紅膜，紅筆重點字在紅膜下會瞬間隱形，上下拉開即揭曉答案！',
-  btnKnown: '✅ 背起來了',
-  btnAgain: '❌ 再考一次',
+  hintStudy: '點擊膠帶翻開對答案，再標記是否記住',
+  hintEdit: '直接在講義上拖曳框出新的挖空膠帶',
+  hintRed: '上下拖曳紅膜滑片，紅筆重點字瞬間隱形',
+  tapeTip: '<b>考前神技：</b>點一下膠帶即可翻開看紅字，標記「背起來了」或「再考一次」；切換至「拖曳貼膠帶」可在講義任意處框出新挖空。',
+  redTip: '<b>光學隱形原理：</b>採用 CSS <code>mix-blend-mode: multiply</code> 模擬日本文具暗記紅膜，紅筆重點字在紅膜下會瞬間隱形。',
+  btnKnown: '✓ 背起來了',
+  btnAgain: '↺ 再考一次',
   deleteTape: '刪除膠帶',
+  undoAction: '復原',
   toastCovered: '已全部重新蓋上，開始新一輪測驗！',
   toastNoMissed: '太棒了！目前沒有標記「再考一次」的項目',
   toastRetryMissed: '已蓋上 {n} 個需要再複習的膠帶！',
   toastUploaded: '已載入你的講義！可切換紅膜或直接拖曳貼膠帶',
   toastInvalidImage: '無法讀取這張檔案，請選擇有效的講義圖片。',
-  toastRotated: '已旋轉 90°，並清空膠帶以便重新對齊。',
+  toastRotated: '已順時針旋轉 90°，膠帶位置已同步對齊。',
   toastAdded: '已貼上新膠帶！切回「背誦測驗」即可作答',
   toastUndone: '已復原上一步膠帶操作。',
   toastResetTapes: '已重設這份講義的膠帶。',
-  toastMastered: '🎉 全部背起來了！考前完勝！',
+  toastMastered: '100% 全部背起來了！考前完勝！',
   toastRemovedPhoto: '已移除上傳的講義照片。',
+  toastRestoredPhoto: '已復原上傳照片與膠帶。',
   toastSettingsReset: '已重設為預設值。',
   errorBannerMsg: '發生未預期的錯誤，你的本地筆記資料未受影響。',
   errorReload: '重新載入',
   errorReset: '重設設定',
   tapToReveal: '點擊翻開',
   helpTape: '<b>膠帶挖空測驗：</b>點擊膠帶即可翻開對答案，標記「<b>背起來了</b>」或「<b>再考一次</b>」。切至「<b>拖曳貼膠帶</b>」可自由框選新遮罩；用「<b>只蓋『再考一次』</b>」反覆刷不熟項目。',
-  helpRed: '<b>經典紅膜濾鏡：</b>上下拖曳紅色滑片或調整滑桿，以正片疊底濾鏡讓紅筆字隱形；調整「<b>濾鏡濃度</b>」以適應不同拍照亮度。',
-  helpPhoto: '<b>載入個人講義：</b>點「<b>上傳我的講義</b>」挑選相機或相簿照片，歪斜照片可按「<b>↻</b>」旋轉。膠帶位置與背誦進度會自動保存在本機瀏覽器。',
+  helpRed: '<b>經典紅膜濾鏡：</b>上下拖曳紅色滑片或調整滑桿，以正片疊底濾鏡讓紅筆字隱形；室內偏黃實拍可開啟「<b>白紙增豔</b>」並微調「<b>濾鏡濃度</b>」。',
+  helpPhoto: '<b>載入個人講義：</b>點「<b>上傳我的講義</b>」挑選相機或相簿照片，旋轉 90° 時已畫膠帶會自動同步對齊。膠帶位置與背誦進度會自動保存在本機瀏覽器。',
   helpPrivacy: '<b>隱私保護：</b>所有講義照片只在你的裝置瀏覽器本地處理，<b>不會上傳</b>至任何伺服器。',
   moreApps: '查看 TaiOne 的其他應用程式 ↗',
   moreAppsAria: '查看 TaiOne 的其他應用程式（另開分頁）',
@@ -2137,6 +2404,7 @@ const KEYS = {
   preset: STORAGE_PREFIX + 'preset',
   redHeight: STORAGE_PREFIX + 'redHeight',
   redOpacity: STORAGE_PREFIX + 'redOpacity',
+  paperBoost: STORAGE_PREFIX + 'paperBoost',
   tapesBio: STORAGE_PREFIX + 'tapes.bio',
   tapesLaw: STORAGE_PREFIX + 'tapes.law',
   tapesCustom: STORAGE_PREFIX + 'tapes.custom',
@@ -2254,7 +2522,13 @@ const savedColor = readStorage(KEYS.tapeColor);
 const savedSound = readStorage(KEYS.sound);
 const savedRedHeight = Number(readStorage(KEYS.redHeight));
 const savedRedOpacity = Number(readStorage(KEYS.redOpacity));
+const savedPaperBoost = readStorage(KEYS.paperBoost);
 const savedPreset = readStorage(KEYS.preset);
+
+const ICON_SOUND_ON = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const ICON_SOUND_OFF = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>';
+const ICON_BADGE_ACTIVE = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg>';
+const ICON_BADGE_MASTERED = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>';
 
 const state = {
   mode: savedMode === 'redsheet' ? 'redsheet' : 'tape',
@@ -2264,12 +2538,15 @@ const state = {
   customDataUrl: null,
   tapeColor: VALID_COLORS.includes(savedColor) ? savedColor : '#FACC15',
   soundOn: savedSound !== '0',
+  paperBoost: savedPaperBoost === '1',
   tapes: [],
   undoStack: [],
   activePopoverId: null,
   redHeightPct: Number.isFinite(savedRedHeight) && savedRedHeight >= 6 && savedRedHeight <= 100 ? savedRedHeight : 62,
   redOpacity: Number.isFinite(savedRedOpacity) && savedRedOpacity >= 40 && savedRedOpacity <= 100 ? savedRedOpacity : 100
 };
+
+let lastRemovedCustom = null;
 
 let isDrawing = false;
 let isDraggingRed = false;
@@ -2330,11 +2607,39 @@ function playTone(type) {
 }
 
 let toastTimer = null;
-function showToast(msg) {
-  toastEl.textContent = msg;
+function hideToast() {
+  toastEl.classList.remove('show', 'has-action');
+  try {
+    if (toastEl.matches(':popover-open')) toastEl.hidePopover();
+  } catch {}
+}
+
+function showToast(msg, onUndo) {
+  toastEl.textContent = '';
+  const span = document.createElement('span');
+  span.textContent = msg;
+  toastEl.appendChild(span);
+  if (typeof onUndo === 'function') {
+    toastEl.classList.add('has-action');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-undo';
+    btn.textContent = dict().undoAction;
+    btn.addEventListener('click', () => {
+      clearTimeout(toastTimer);
+      hideToast();
+      onUndo();
+    });
+    toastEl.appendChild(btn);
+  } else {
+    toastEl.classList.remove('has-action');
+  }
+  try {
+    if (!toastEl.matches(':popover-open')) toastEl.showPopover();
+  } catch {}
   toastEl.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+  toastTimer = setTimeout(hideToast, typeof onUndo === 'function' ? 4500 : 1800);
 }
 
 let errorShown = false;
@@ -2602,6 +2907,8 @@ function renderCanvas() {
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  } else if (state.preset === 'custom') {
+    return;
   } else if (state.preset === 'law') {
     drawLawNote();
   } else {
@@ -2651,8 +2958,12 @@ function renderTapes() {
       const delBtn = document.createElement('button');
       delBtn.className = 'tape-del';
       delBtn.type = 'button';
-      delBtn.textContent = '×';
       delBtn.setAttribute('aria-label', d.deleteTape);
+      const delDot = document.createElement('span');
+      delDot.className = 'tape-del-dot';
+      delDot.setAttribute('aria-hidden', 'true');
+      delDot.textContent = '×';
+      delBtn.appendChild(delDot);
       delBtn.addEventListener('pointerdown', e => e.stopPropagation());
       delBtn.addEventListener('click', e => {
         e.stopPropagation();
@@ -2775,7 +3086,10 @@ function updateStats() {
   el('statLeft').textContent = String(left);
   el('statKnown').textContent = String(known);
   el('statAgain').textContent = String(again);
-  el('badgeMastery').textContent = total > 0 && known === total ? '🏆' : '🔥';
+  const allMastered = total > 0 && known === total;
+  const badgeEl = el('badgeMastery');
+  badgeEl.innerHTML = allMastered ? ICON_BADGE_MASTERED : ICON_BADGE_ACTIVE;
+  badgeEl.classList.toggle('mastered', allMastered);
 }
 
 // ==================== Drag-to-Draw New Tape (Edit Mode) ====================
@@ -2925,6 +3239,13 @@ redSheetPane.addEventListener('pointerup', endRedDrag);
 redSheetPane.addEventListener('pointercancel', endRedDrag);
 
 // ==================== Mode, Preset & Source Sync ====================
+function applyPaperBoost() {
+  const active = state.mode === 'redsheet' && state.paperBoost;
+  canvas.classList.toggle('paper-boost', active);
+  const btn = el('btnPaperBoost');
+  if (btn) btn.setAttribute('aria-checked', String(state.paperBoost));
+}
+
 function applyMode() {
   cancelActiveDraw();
   isDraggingRed = false;
@@ -2937,6 +3258,7 @@ function applyMode() {
   el('redPanel').hidden = isTape;
   tapeLayer.classList.toggle('hidden', !isTape);
   redSheetLayer.classList.toggle('hidden', isTape);
+  applyPaperBoost();
   updateHintText();
 }
 
@@ -2946,6 +3268,7 @@ function applySubMode() {
   el('btnSubStudy').classList.toggle('active', isStudy);
   el('btnSubEdit').classList.toggle('active', !isStudy);
   el('swatchRow').hidden = isStudy;
+  el('progressCard').hidden = !isStudy;
   state.activePopoverId = null;
   renderTapes();
   updateHintText();
@@ -2959,6 +3282,11 @@ function updateSourceUI() {
   el('presetCustom').classList.toggle('active', state.preset === 'custom');
   el('btnRotate').hidden = !(hasCustom && state.preset === 'custom');
   el('btnRemoveCustom').hidden = !(hasCustom && state.preset === 'custom');
+  const d = dict();
+  const resetLabel = el('resetTapesLabel');
+  if (resetLabel) {
+    resetLabel.textContent = state.preset === 'custom' ? d.clearCustomTapes : d.resetTapesDefault;
+  }
 }
 
 function updateHintText() {
@@ -3024,13 +3352,12 @@ function applyLang() {
     if (d[key]) node.textContent = d[key];
   });
 
-  el('tapeTip').innerHTML = d.tapeTip;
-  el('redTip').innerHTML = d.redTip;
   el('helpTape').innerHTML = d.helpTape;
   el('helpRed').innerHTML = d.helpRed;
   el('helpPhoto').innerHTML = d.helpPhoto;
   el('helpPrivacy').innerHTML = d.helpPrivacy;
 
+  updateSourceUI();
   updateHintText();
   renderCanvas();
   renderTapes();
@@ -3107,7 +3434,7 @@ function saveCompressedCustomImage(img) {
   }
 }
 
-function loadCustomImageFromUrl(dataUrl, clearTapes, notify) {
+function loadCustomImageFromUrl(dataUrl, clearTapes, notify, saveImg = clearTapes) {
   const img = new Image();
   img.onload = () => {
     state.customImg = img;
@@ -3115,6 +3442,8 @@ function loadCustomImageFromUrl(dataUrl, clearTapes, notify) {
     if (clearTapes) {
       state.tapes = [];
       saveTapesFor('custom', []);
+    }
+    if (saveImg) {
       saveCompressedCustomImage(img);
     }
     state.preset = 'custom';
@@ -3182,8 +3511,8 @@ document.querySelectorAll('.swatch').forEach(sw => {
   });
 });
 
-el('btnUndoTape').addEventListener('click', () => {
-  if (!state.undoStack.length) return;
+function undoLastTapeChange() {
+  if (!state.undoStack.length) return false;
   state.tapes = state.undoStack.pop();
   state.activePopoverId = null;
   saveTapesFor(state.preset, state.tapes);
@@ -3191,6 +3520,11 @@ el('btnUndoTape').addEventListener('click', () => {
   renderTapes();
   updateStats();
   showToast(dict().toastUndone);
+  return true;
+}
+
+el('btnUndoTape').addEventListener('click', () => {
+  undoLastTapeChange();
 });
 
 el('btnResetTapes').addEventListener('click', () => {
@@ -3200,7 +3534,7 @@ el('btnResetTapes').addEventListener('click', () => {
   saveTapesFor(state.preset, state.tapes);
   renderTapes();
   updateStats();
-  showToast(dict().toastResetTapes);
+  showToast(dict().toastResetTapes, undoLastTapeChange);
 });
 
 el('btnCoverAll').addEventListener('click', () => {
@@ -3264,6 +3598,12 @@ el('btnRedPeek').addEventListener('click', () => {
   writeStorage(KEYS.redHeight, '6');
 });
 
+el('btnPaperBoost').addEventListener('click', () => {
+  state.paperBoost = !state.paperBoost;
+  writeStorage(KEYS.paperBoost, state.paperBoost ? '1' : '0');
+  applyPaperBoost();
+});
+
 el('presetBio').addEventListener('click', () => loadPreset('bio'));
 el('presetLaw').addEventListener('click', () => loadPreset('law'));
 el('presetCustom').addEventListener('click', () => {
@@ -3307,22 +3647,55 @@ el('btnRotate').addEventListener('click', () => {
   tctx.rotate(Math.PI / 2);
   tctx.drawImage(img, -img.width / 2, -img.height / 2);
   const rotatedUrl = tmp.toDataURL('image/jpeg', 0.85);
-  loadCustomImageFromUrl(rotatedUrl, true, false);
+  const rotatedTapes = state.tapes.map(t => {
+    const nx = Math.max(0, Math.min(100, Math.round((100 - (t.y + t.h)) * 10) / 10));
+    const ny = Math.max(0, Math.min(100, Math.round(t.x * 10) / 10));
+    const nw = Math.max(2, Math.min(100 - nx, Math.round(t.h * 10) / 10));
+    const nh = Math.max(1.5, Math.min(100 - ny, Math.round(t.w * 10) / 10));
+    return { ...t, x: nx, y: ny, w: nw, h: nh };
+  });
+  saveTapesFor('custom', rotatedTapes);
+  loadCustomImageFromUrl(rotatedUrl, false, false, true);
   showToast(dict().toastRotated);
 });
 
 el('btnRemoveCustom').addEventListener('click', () => {
+  if (!state.customImg) return;
+  lastRemovedCustom = {
+    img: state.customImg,
+    dataUrl: state.customDataUrl,
+    tapes: cloneTapes(state.tapes)
+  };
   state.customImg = null;
   state.customDataUrl = null;
   removeStorage(KEYS.customImg);
   removeStorage(KEYS.tapesCustom);
   loadPreset('bio');
-  showToast(dict().toastRemovedPhoto);
+  showToast(dict().toastRemovedPhoto, () => {
+    if (!lastRemovedCustom) return;
+    const snap = lastRemovedCustom;
+    lastRemovedCustom = null;
+    state.customImg = snap.img;
+    state.customDataUrl = snap.dataUrl;
+    saveCompressedCustomImage(snap.img);
+    saveTapesFor('custom', snap.tapes);
+    state.preset = 'custom';
+    writeStorage(KEYS.preset, 'custom');
+    state.undoStack = [];
+    state.activePopoverId = null;
+    state.tapes = cloneTapes(snap.tapes);
+    updateSourceUI();
+    syncUndoBtn();
+    renderCanvas();
+    renderTapes();
+    updateStats();
+    showToast(dict().toastRestoredPhoto);
+  });
 });
 
 el('btnSound').addEventListener('click', () => {
   state.soundOn = !state.soundOn;
-  el('btnSound').textContent = state.soundOn ? '🔊' : '🔇';
+  el('btnSound').innerHTML = state.soundOn ? ICON_SOUND_ON : ICON_SOUND_OFF;
   el('btnSound').setAttribute('aria-pressed', String(state.soundOn));
   writeStorage(KEYS.sound, state.soundOn ? '1' : '0');
   applyLang();
@@ -3367,15 +3740,24 @@ document.addEventListener('keydown', e => {
   if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === '?' && !helpDialog.open) {
     e.preventDefault();
     helpDialog.showModal();
+    return;
+  }
+  if (!typing && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z' && !helpDialog.open) {
+    if (state.mode === 'tape' && state.undoStack.length > 0) {
+      e.preventDefault();
+      undoLastTapeChange();
+    }
   }
 });
 
 // ==================== Initialize ====================
 el('version').textContent = RELEASE;
-el('btnSound').textContent = state.soundOn ? '🔊' : '🔇';
+el('btnSound').innerHTML = state.soundOn ? ICON_SOUND_ON : ICON_SOUND_OFF;
 el('btnSound').setAttribute('aria-pressed', String(state.soundOn));
 
 const savedCustomImg = readStorage(KEYS.customImg);
+const willLoadCustom = savedPreset === 'custom' && savedCustomImg && savedCustomImg.startsWith('data:image/');
+
 if (savedCustomImg && savedCustomImg.startsWith('data:image/')) {
   const preImg = new Image();
   preImg.onload = () => {
@@ -3387,11 +3769,23 @@ if (savedCustomImg && savedCustomImg.startsWith('data:image/')) {
       updateSourceUI();
     }
   };
-  preImg.onerror = () => removeStorage(KEYS.customImg);
+  preImg.onerror = () => {
+    removeStorage(KEYS.customImg);
+    if (willLoadCustom) loadPreset('bio', false);
+  };
   preImg.src = savedCustomImg;
 }
 
-loadPreset(state.preset, false);
+if (!willLoadCustom) {
+  loadPreset(state.preset, false);
+} else {
+  state.preset = 'custom';
+  state.tapes = loadTapesFor('custom');
+  updateSourceUI();
+  syncUndoBtn();
+  renderTapes();
+  updateStats();
+}
 applyMode();
 applySubMode();
 updateRedSheetUI();

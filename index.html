@@ -39,16 +39,20 @@
 
       <div class="mode-switch" role="tablist" aria-label="Study mode">
         <button class="mode-btn active" type="button" data-mode="tape" id="btnModeTape" role="tab" aria-selected="true">
-          <span aria-hidden="true">🟨</span> <span data-text="modeTape">Tape Quiz</span>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M8 7v10M16 7v10"/></svg>
+          <span data-text="modeTape">Tape Quiz</span>
         </button>
         <button class="mode-btn" type="button" data-mode="redsheet" id="btnModeRed" role="tab" aria-selected="false">
-          <span aria-hidden="true">🟥</span> <span data-text="modeRed">Red Sheet Filter</span>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M4 16h16M9 20h6"/></svg>
+          <span data-text="modeRed">Red Sheet Filter</span>
         </button>
       </div>
 
       <div class="top-right">
-        <button class="icon-pill" type="button" id="btnSound" aria-label="Sound" aria-pressed="true">🔊</button>
-        <button class="icon-pill" type="button" id="btnShare" aria-label="Share" data-text-title="share">↗</button>
+        <button class="icon-pill" type="button" id="btnSound" aria-label="Sound" aria-pressed="true"></button>
+        <button class="icon-pill" type="button" id="btnShare" aria-label="Share" data-text-title="share">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>
+        </button>
         <select id="language" aria-label="Language"></select>
         <button class="icon-pill help-btn" type="button" id="help" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
@@ -60,20 +64,28 @@
       <div class="source-bar">
         <div class="source-pills">
           <button class="source-chip active" type="button" data-preset="bio" id="presetBio">
-            <span aria-hidden="true">🧬</span> <span data-text="presetBio">Cell Biology Notes</span>
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="8" ry="5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2"/></svg>
+            <span data-text="presetBio">Cell Biology Notes</span>
           </button>
           <button class="source-chip" type="button" data-preset="law" id="presetLaw">
-            <span aria-hidden="true">⚖️</span> <span data-text="presetLaw">Civil Law Notes</span>
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 8h14M6 20h12"/><path d="M5 8l-2 6h4l-2-6zM19 8l-2 6h4l-2-6z"/></svg>
+            <span data-text="presetLaw">Civil Law Notes</span>
           </button>
           <button class="source-chip" type="button" data-preset="custom" id="presetCustom" hidden>
-            <span aria-hidden="true">🖼️</span> <span data-text="customSheet">My Photo</span>
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-6 6-2-2-5 4"/></svg>
+            <span data-text="customSheet">My Photo</span>
           </button>
           <label class="source-chip upload-chip" for="fileUpload" tabindex="0" role="button" id="uploadLabel">
-            <span aria-hidden="true">📷</span> <span data-text="uploadBtn">Upload Photo</span>
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8z"/><circle cx="12" cy="13" r="3.2"/></svg>
+            <span data-text="uploadBtn">Upload Photo</span>
           </label>
           <input type="file" id="fileUpload" accept="image/*" hidden>
-          <button class="source-chip util-chip" type="button" id="btnRotate" hidden aria-label="Rotate 90 degrees">↻</button>
-          <button class="source-chip util-chip" type="button" id="btnRemoveCustom" hidden aria-label="Remove uploaded photo">✕</button>
+          <button class="source-chip util-chip" type="button" id="btnRotate" hidden aria-label="Rotate 90 degrees">
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6L20 8.5"/><path d="M20 4v4.5h-4.5"/></svg>
+          </button>
+          <button class="source-chip util-chip" type="button" id="btnRemoveCustom" hidden aria-label="Remove uploaded photo">
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
         </div>
         <div class="hint-badge" id="stageHint"></div>
       </div>
@@ -88,7 +100,7 @@
             <div class="red-sheet-pane" id="redSheetPane"></div>
             <div class="red-sheet-gloss" id="redSheetGloss">
               <div class="red-sheet-handle" id="redSheetHandle" role="slider" tabindex="0" aria-valuemin="6" aria-valuemax="100" aria-valuenow="62" aria-label="Red sheet height">
-                <span aria-hidden="true">⇅</span>
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg>
                 <span data-text="dragRed">Drag Red Sheet Up / Down</span>
               </div>
             </div>
@@ -103,11 +115,11 @@
           <h2 class="card-title"><span data-text="tapeActionTitle">Tape Mode</span></h2>
           <div class="submode-grid">
             <button class="submode-btn active" type="button" id="btnSubStudy">
-              <span class="emoji" aria-hidden="true">🎯</span>
+              <svg class="ui-icon lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M9 12.2l2 2 4.2-4.4"/></svg>
               <span data-text="subStudy">Quiz Mode</span>
             </button>
             <button class="submode-btn" type="button" id="btnSubEdit">
-              <span class="emoji" aria-hidden="true">✏️</span>
+              <svg class="ui-icon lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5l4 4L8 20H4v-4L15.5 4.5z"/><path d="M13 7l4 4"/></svg>
               <span data-text="subEdit">Draw Tape</span>
             </button>
           </div>
@@ -123,16 +135,22 @@
               </div>
             </div>
             <div class="mini-actions">
-              <button class="mini-btn" type="button" id="btnUndoTape" disabled>↶ <span data-text="undoTape">Undo</span></button>
-              <button class="mini-btn" type="button" id="btnResetTapes">↺ <span data-text="resetTapes">Reset</span></button>
+              <button class="mini-btn" type="button" id="btnUndoTape" disabled>
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+                <span data-text="undoTape">Undo</span>
+              </button>
+              <button class="mini-btn" type="button" id="btnResetTapes">
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg>
+                <span id="resetTapesLabel" data-text="resetTapesDefault">Reset to Default</span>
+              </button>
             </div>
           </div>
         </div>
 
-        <div class="card">
+        <div class="card" id="progressCard">
           <h2 class="card-title">
             <span data-text="progressTitle">Study Progress</span>
-            <span id="badgeMastery" aria-hidden="true">🔥</span>
+            <span id="badgeMastery" class="mastery-badge" aria-hidden="true"></span>
           </h2>
           <div class="progress-header">
             <span class="progress-pct" id="progressPct">0%</span>
@@ -157,20 +175,26 @@
           </div>
 
           <div class="btn-stack">
-            <button class="action-btn primary" type="button" id="btnCoverAll"><span aria-hidden="true">🔄</span> <span data-text="coverAll">Re-cover All Tapes</span></button>
-            <button class="action-btn" type="button" id="btnRetryMissed"><span aria-hidden="true">🎯</span> <span data-text="retryMissed">Retry "Review" Only</span></button>
-            <button class="action-btn" type="button" id="btnRevealAll"><span aria-hidden="true">👁️</span> <span data-text="revealAll">Reveal All Answers</span></button>
+            <button class="action-btn primary" type="button" id="btnCoverAll">
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.4 6.4L3 16M3 12a9 9 0 0 1 15.4-6.4L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg>
+              <span data-text="coverAll">Re-cover All Tapes</span>
+            </button>
+            <button class="action-btn" type="button" id="btnRetryMissed">
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+              <span data-text="retryMissed">Retry "Review" Only</span>
+            </button>
+            <button class="action-btn" type="button" id="btnRevealAll">
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.8"/></svg>
+              <span data-text="revealAll">Reveal All Answers</span>
+            </button>
           </div>
         </div>
-
-        <div class="tip-box" id="tapeTip"></div>
       </div>
 
       <div id="redPanel" class="panel-group" hidden>
         <div class="card">
           <h2 class="card-title">
             <span data-text="redControlTitle">Red Sheet Controls</span>
-            <span aria-hidden="true">🇯🇵</span>
           </h2>
 
           <div class="slider-group">
@@ -189,19 +213,34 @@
             <input type="range" id="redOpacitySlider" min="40" max="100" value="100">
           </div>
 
+          <button class="toggle-row" type="button" id="btnPaperBoost" role="switch" aria-checked="false">
+            <span class="toggle-copy">
+              <span class="toggle-title" data-text="paperBoost">Brighten Paper (Photo)</span>
+              <span class="toggle-sub" data-text="paperBoostDesc">Boosts contrast so warm photos vanish under red sheet</span>
+            </span>
+            <span class="toggle-pill" aria-hidden="true"><span class="toggle-knob"></span></span>
+          </button>
+
           <div class="btn-stack">
-            <button class="action-btn accent-red" type="button" id="btnRedFull"><span aria-hidden="true">🟥</span> <span data-text="redFull">Full Page Cover</span></button>
-            <button class="action-btn" type="button" id="btnRedHalf"><span aria-hidden="true">📑</span> <span data-text="redHalf">Half Sheet Slider</span></button>
-            <button class="action-btn" type="button" id="btnRedPeek"><span aria-hidden="true">👀</span> <span data-text="redPeek">Lift Sheet to Peek</span></button>
+            <button class="action-btn accent-red" type="button" id="btnRedFull">
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+              <span data-text="redFull">Full Page Cover</span>
+            </button>
+            <button class="action-btn" type="button" id="btnRedHalf">
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16"/></svg>
+              <span data-text="redHalf">Half Sheet Slider</span>
+            </button>
+            <button class="action-btn" type="button" id="btnRedPeek">
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M7 10l5-5 5 5"/><path d="M5 19h14"/></svg>
+              <span data-text="redPeek">Lift Sheet to Peek</span>
+            </button>
           </div>
         </div>
-
-        <div class="tip-box" id="redTip"></div>
       </div>
     </aside>
   </main>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" popover="manual" role="status" aria-live="polite"></div>
 
   <div class="error-banner" id="errorBanner" role="alert" hidden>
     <span class="error-banner-msg" data-text="errorBannerMsg">Something went wrong. Your saved notes are safe.</span>

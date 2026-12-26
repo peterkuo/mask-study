@@ -15,14 +15,34 @@
 
 ## 檔案分工、資料保存、版本與快取機制
 - `index.html` / `style.css` / `app.js` / `locales.js`：主介面（補 Open Graph meta 與 `#errorBanner`）、共用 Design Tokens（`--bg`/`--surface`/`--ink`/`--accent`/`--line`/`--radius`/`--tap-min: 44px`）、核心互動／`schemaVersion`／全域錯誤逃生出口／`?` 與 `Esc` 快捷鍵、18 語系殼層＋繁中/英文應用文案。
-- `version.js`：`const RELEASE = 'v002';`（預覽／發布／清單統一來源）。
+- `version.js`：`const RELEASE = 'v003';`（預覽／發布／清單統一來源）。
 - `site.js` / `sw.js` / `download.js` / `versions.js`：瀏覽器與獨立安裝版快取隔離、手動更新、離線單檔下載（`Ctrl+S`/`⌘S`/問號）、歷史版本按需讀取、GoatCounter `/mask-study/` 固定路徑統計。
-- `offline.html`：由 `node tools/prepare-preview.mjs` 產製之 `v002` 獨立單檔離線版。
+- `offline.html`：由 `node tools/prepare-preview.mjs` 產製之 `v003` 獨立單檔離線版。
 - `history/v001.html` & `history/index.json`：已封存上一版 `v001`（來源 commit `65b3f491989f31090024b00636f107255e970187`），採 CSP `default-src 'none'` 與獨立 `archive:mask-study:v001:` 儲存隔離。
 - `.github/workflows/verify.yml` & `tools/smoke.mjs`：GitHub Actions CI（靜態／離線 `verify.mjs`＋Playwright 桌機/手機/離線單檔煙霧測試＋公開 Pages 發布後探測）。
 - `localStorage` 鍵均加 `mask-study.` 前綴：`schemaVersion` (`'1'`), `language`, `sound`, `mode`, `subMode`, `tapeColor`, `preset`, `redHeight`, `redOpacity`, `tapes.bio`, `tapes.law`, `tapes.custom`, `customImg`（≤ 1.2 MB 壓縮 JPEG，超額退回記憶體；損毀 JSON／壞圖自動移除降級）。
 
-## 本輪（`v002 · Beta`）規範升級、UI 打磨與修復清單
+## 本輪（`v003 · Beta`）依 `docs/REVIEW.md` 修繕與規範校準清單（2026-12-26）
+- **解除測驗模式觸控捲動鎖死＋縮減手機頂列高度（Top 1 / R100）**：
+  - `.stage-wrap` 與 `.tape-item` 由 `touch-action: none` 改為 `touch-action: pan-y`，僅在 `.tape-layer.edit-mode`（畫膠帶）與紅膜拖曳區（`.red-sheet-pane` / `.red-sheet-handle`）鎖定 `touch-action: none`，手機測驗模式滑過筆記本可順暢上下捲動。
+  - 手機端（`≤ 900px`）將 `.top-left` 與 `.top-right` 併回第一列，`.mode-switch` 置於第二列，頂列由 3 層縮為 2 層且全數按鈕維持 ≥ `44×44px`；桌機版 `.panel` 設為 `position: sticky; top: 82px`。
+- **全面汰換主介面 Emoji 為單色線條 SVG ＋ 保護自訂照片與膠帶（Top 2 / R099 / R100）**：
+  - 主頁頁籤、範例／上傳、工具列、子模式、進度徽章、測驗與紅膜按鈕全數改為統一 `1.75px` 單色線條 SVG，對齊無印文具質感。
+  - 編輯態刪除鈕 `.tape-del` 觸控熱區擴大至 `44×44px`（視覺圓點維持 `24px`）。
+  - `#btnRotate` 順時針旋轉 90° 時以座標轉換公式同步旋轉保留現有 `state.tapes`，不再清空已畫膠帶。
+  - `#btnRemoveCustom` 與 `#btnResetTapes` 改為附帶「復原 / Undo」按鈕之 Top Layer Toast（R098/R099），點擊即可無損還原照片與膠帶；補上 `Ctrl+Z` / `⌘Z` 復原膠帶快捷鍵。
+- **紅膜「白紙增豔（實拍去黃）」開關 ＋ 精簡編輯態噪音 ＋ R098 Top Layer Toast（Top 3 / R098）**：
+  - 紅膜控制台新增「白紙增豔（實拍去黃）」切換開關（對 `#noteCanvas` 套用 `contrast(1.45) brightness(1.16) saturate(1.2)`，即時切換並存於 `mask-study.paperBoost`）。
+  - 切換至「拖曳貼膠帶」時自動隱藏測驗進度卡 `#progressCard`，移除重複的黃底 `#tapeTip`／`#redTip`，並將 `#btnResetTapes` 文案區分為「恢復預設 4 條 / 清空全部膠帶」。
+  - `#toast` 升級為 `popover="manual"` Top Layer 呈現，消除被 `<dialog>` 遮罩覆蓋的風險；並消除自訂照片重整時的預設講義閃爍。
+- **驗收結果（`v003`）**：
+  - `node tools/prepare-preview.mjs`：成功升版 `v003` 並重建 `offline.html`。
+  - `node --test tools/verify.mjs`：**18/18 PASS**。
+  - `stability-lint mask-study`：**0 error(s), 0 warn(s)**。
+  - `stability-smoke mask-study`：**5/5 gates PASS**。
+  - 公開清單 `webApps` 改由 `directory-queue.mjs enqueue mask-study` 排隊交總控統一同步至 `v003`。
+
+## 上一輪（`v002 · Beta`）規範升級、UI 打磨與修復清單
 - 四層 `docs/KNOWLEDGE.md` 對齊 `webapp-kit/template/docs/KNOWLEDGE.md`（53 行，含願景／憲法／真人原話、技術真相、核心決策與踩坑、收件區）。
 - `AGENTS.md` 同步四層知識必讀提醒與標準 `收尾` 口令。
 - 防禦性前端：`schemaVersion: '1'`、損毀 `tapes` JSON 自動清理回退預設、損毀 `customImg` `onerror` 自動清理、全域 `error`／`unhandledrejection` 逃生列（`#errorBanner`，含「重新載入」與逐鍵「重設設定」，相容 `offline.html` 無 `location.reload`／`localStorage.clear()` 限制）。

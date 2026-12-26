@@ -4,7 +4,7 @@
 
 Snap a study sheet photo and drill keywords offline in seconds — using pastel masking tapes or a Japanese-style red memory filter sheet (*akashito*). No sign-up, no ads, no cloud uploads. Everything runs locally in your browser.
 
-> **Status:** `v002 · Beta` (working public release with R2 spec upgrade, defensive error handling, design tokens, Open Graph, GitHub Actions CI, and `v001` archived; Traditional Chinese & English UI ready, additional locale polish planned after feedback).
+> **Status:** `v003 · Beta` (working public release with mobile scroll & compact header polish, monochrome SVG icons, photo paper-brighten filter for red sheet, tape-preserving rotation & undoable photo removal, defensive error handling, design tokens, Open Graph, GitHub Actions CI, and `v001` archived; Traditional Chinese & English UI ready, additional locale polish planned after feedback).
 
 ## Features
 
